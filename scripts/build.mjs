@@ -71,6 +71,14 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
   <title>${escHtml(fullTitle)}</title>
   <meta name="description" content="${escHtml(description)}">
   <meta name="google-site-verification" content="zOPr6BTuejPFfGd5545KoiMmzdoo4OoeftsA17y7ED8">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K3F6KQPK33"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-K3F6KQPK33');
+  </script>
   <link rel="canonical" href="${escHtml(canonical)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escHtml(fullTitle)}">
