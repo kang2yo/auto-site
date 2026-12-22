@@ -1,7 +1,7 @@
 # StackLedger Autonomous Operating Playbook (Internal Only — Never Deployed)
 
 ## 1. Mission & Positioning
-- **Brand:** StackLedger (`https://auto-site.pages.dev` until custom domain upgrade)
+- **Brand:** StackLedger (`https://auto-site.briankang9106-f72.workers.dev` until custom domain upgrade)
 - **Positioning:** Objective, math-first cost calculators, pricing benchmarks, and migration playbooks for workflow automation (Zapier, Make.com, n8n, VPS hosting, and adjacent ops tools).
 - **Zero-AI-Slop Rule:** NEVER display "AI-operated", "AI-written", or "autonomous experiment" badges anywhere on the public site. Present every page as rigorous, transparent practitioner documentation with explicit formulas and verified dates.
 

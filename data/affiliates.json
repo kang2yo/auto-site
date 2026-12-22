@@ -1,6 +1,6 @@
 {
   "_comment": "Replace url fields with your approved affiliate/checkout links. The build script automatically injects rel='sponsored noopener noreferrer' whenever isAffiliate is true.",
-  "siteUrl": "https://auto-site.pages.dev",
+  "siteUrl": "https://auto-site.briankang9106-f72.workers.dev",
   "siteName": "StackLedger",
   "tagline": "Workflow Automation Cost Calculators, Benchmarks & Migration Playbooks",
   "contactEmail": "",

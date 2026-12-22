@@ -2,20 +2,13 @@
 
 All items below are $0 upfront. Complete them at your own pace and drop the resulting URLs/IDs into `data/affiliates.json` (or paste them in chat).
 
-## Step 1 — Go Live Now (Required Once, $0)
-1. **Cloudflare Pages Connection:**
-   - Dashboard -> `Workers & Pages` -> `Create` -> `Pages` -> `Connect to Git`
-   - Select repository: `kang2yo/auto-site`
-   - Branch: `main`
-   - Framework preset: `None`
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Deploy and share the live `https://<project>.pages.dev` URL so we can update `data/affiliates.json` (`siteUrl`) and canonical/sitemap links.
+## Step 1 — Go Live Now (Completed)
+- [x] Deployed via Cloudflare Workers Static Assets: `https://auto-site.briankang9106-f72.workers.dev`
 
 ## Step 2 — Search Indexing (Free, Recommended Within Week 1)
 2. **Google Search Console:**
-   - Add your live `.pages.dev` URL property
-   - Submit `https://<project>.pages.dev/sitemap.xml`
+   - Add URL-prefix property: `https://auto-site.briankang9106-f72.workers.dev/`
+   - Submit sitemap: `https://auto-site.briankang9106-f72.workers.dev/sitemap.xml`
 
 ## Step 3 — Revenue Activation (All Free to Join, Zero Upfront Cost)
 3. **Make.com Affiliate Program (35% recurring for 12 months):**
