@@ -779,11 +779,70 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+   * 6. Visual Polish: Scroll Progress Bar, Header Depth & Reveal Motion
+   * ------------------------------------------------------------------ */
+  function initVisualPolish() {
+    // Reading/scroll progress bar
+    const bar = document.createElement("div");
+    bar.className = "scroll-progress";
+    document.body.prepend(bar);
+
+    const header = document.querySelector(".site-header");
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+        if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
+        ticking = false;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Respect reduced motion
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const targets = Array.from(document.querySelectorAll("main .section, main article.card, main .grid-3 > .card, main .table-wrap, main .callout, main details"));
+    if (!targets.length) return;
+
+    document.documentElement.classList.add("reveal-ready");
+    targets.forEach((el, idx) => {
+      el.classList.add("reveal");
+      el.style.setProperty("--reveal-delay", `${(idx % 3) * 70}ms`);
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -32px 0px" });
+
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.classList.add("is-visible");
+      } else {
+        io.observe(el);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initMainCalculator();
     initAiWorkflowCalculator();
     initPollingEstimator();
     initMigrationRoi();
     initCopyButtons();
+    initVisualPolish();
   });
 })();
