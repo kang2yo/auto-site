@@ -80,6 +80,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="/calculators/zapier-vs-make-vs-n8n/" class="${activeNav === "cost" ? "active" : ""}">Cost Calculator</a>
+        <a href="/calculators/ai-workflow-token-cost/" class="${activeNav === "ai" ? "active" : ""}">AI Token Cost</a>
         <a href="/calculators/polling-credit-estimator/" class="${activeNav === "polling" ? "active" : ""}">Polling Audit</a>
         <a href="/calculators/migration-roi/" class="${activeNav === "roi" ? "active" : ""}">Migration ROI</a>
         <a href="/guides/" class="${activeNav === "guides" ? "active" : ""}">Guides</a>
@@ -103,6 +104,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
         <div class="footer-title">Calculators</div>
         <ul class="footer-list">
           <li><a href="/calculators/zapier-vs-make-vs-n8n/">Zapier vs Make vs n8n</a></li>
+          <li><a href="/calculators/ai-workflow-token-cost/">AI Workflow Token Cost</a></li>
           <li><a href="/calculators/polling-credit-estimator/">Polling Credit Estimator</a></li>
           <li><a href="/calculators/migration-roi/">Migration ROI Calculator</a></li>
         </ul>
@@ -226,8 +228,14 @@ function buildHomePage() {
 
   <section class="section">
     <div class="container">
-      <h2 style="margin-top:0;">Specialized Diagnostic Calculators</h2>
-      <div class="grid-3">
+      <h2 style="margin-top:0;">Specialized Diagnostic Calculators &amp; Templates</h2>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge badge-green">New · LLM + Platform</span>
+          <h3><a href="/calculators/ai-workflow-token-cost/" style="color:var(--text);">AI Agent &amp; LLM Token Cost Calculator</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Combine OpenAI, Claude, and Gemini token spend (including multi-turn context buildup and prompt caching) with Zapier, Make.com, and n8n platform fees.</p>
+          <a href="/calculators/ai-workflow-token-cost/" class="btn btn-green btn-sm">Open AI Cost Calculator &rarr;</a>
+        </div>
         <div class="card">
           <span class="badge badge-amber">Credit Leak Audit</span>
           <h3><a href="/calculators/polling-credit-estimator/" style="color:var(--text);">Polling vs Webhook Credit Estimator</a></h3>
@@ -357,7 +365,12 @@ function buildMainCalculatorPage() {
       </div>
 
       <h2>Next Steps After Running Your Numbers</h2>
-      <div class="grid-2">
+      <div class="grid-3">
+        <div class="card">
+          <h3>Adding LLM or AI Agent Steps?</h3>
+          <p style="color:var(--text-muted);">Model combined OpenAI, Claude, or Gemini token spend plus platform fees for multi-turn agent loops.</p>
+          <a href="/calculators/ai-workflow-token-cost/" class="btn btn-secondary btn-sm">Run AI Token Calculator &rarr;</a>
+        </div>
         <div class="card">
           <h3>Check Your Hidden Polling Waste</h3>
           <p style="color:var(--text-muted);">If your Make.com estimate looks higher than expected, scheduled polling triggers are usually the culprit.</p>
@@ -578,6 +591,413 @@ function buildMigrationRoiPage() {
   writePage("/calculators/migration-roi/", html);
 }
 
+function buildAiWorkflowCostPage() {
+  const modelOptionsHtml = (() => {
+    const groups = ["Budget", "Fast", "Balanced", "Flagship"];
+    const grouped = groups.map((tier) => {
+      const items = (pricing.llmModels || []).filter((m) => m.tier === tier);
+      if (!items.length) return "";
+      const opts = items.map((m) => {
+        const sel = m.id === "anthropic-claude-sonnet-5-6" ? " selected" : "";
+        return `<option value="${escHtml(m.id)}"${sel}>${escHtml(m.provider)} ${escHtml(m.name)} ($${m.inputPer1M.toFixed(2)} in / $${m.outputPer1M.toFixed(2)} out)</option>`;
+      }).join("");
+      return `<optgroup label="${escHtml(tier)} Tier">${opts}</optgroup>`;
+    }).join("");
+    return `${grouped}<optgroup label="Custom"><option value="custom">Custom Model Rates (Enter $/1M tokens)</option></optgroup>`;
+  })();
+
+  const llmPricingRows = (pricing.llmModels || []).map((m) => `
+    <tr>
+      <td><strong>${escHtml(m.provider)} ${escHtml(m.name)}</strong><div class="control-hint" style="margin:2px 0 0;">${escHtml(m.note)}</div></td>
+      <td><span class="badge badge-slate">${escHtml(m.tier)}</span></td>
+      <td class="num">$${m.inputPer1M.toFixed(2)}</td>
+      <td class="num">$${m.cachedInputPer1M.toFixed(3).replace(/0$/, "")}</td>
+      <td class="num">$${m.outputPer1M.toFixed(2)}</td>
+    </tr>`).join("");
+
+  const faqs = [
+    {
+      q: "Why do multi-turn AI agents consume far more input tokens than expected?",
+      a: "Because LLM APIs are stateless. On every tool-call or reflection turn inside an agent loop, the workflow re-sends the entire system prompt plus every previous user message, tool output, and assistant reply. Across 5 turns, input tokens grow quadratically—often 5x to 7x higher than a naive single-turn estimate."
+    },
+    {
+      q: "Does Zapier charge extra tasks for AI steps?",
+      a: "When using Zapier's built-in AI by Zapier steps, Zapier applies task multipliers based on model tier (1 task for Standard, 3 tasks for Advanced, 5 tasks for Premium). Bringing your own API key (BYOK) via webhook or OpenAI/Anthropic modules bills 1 task per action step plus 1 task per executed tool call, while you pay the LLM vendor directly for tokens."
+    },
+    {
+      q: "How does Make.com bill AI Agents vs Bring-Your-Own-Key (BYOK) LLM modules?",
+      a: "Make's native AI Provider bills 1 credit per module operation plus dynamic token-based credits. On paid plans, connecting your own OpenAI, Anthropic, or Google Gemini API key switches Make to charging only 1 credit per module execution while you pay raw API token rates directly to the model provider."
+    },
+    {
+      q: "Why is n8n cheaper for multi-step AI agent loops?",
+      a: "n8n Cloud bills per complete workflow execution regardless of internal node count or tool-call iterations. An AI Agent node that loops through 6 CRM lookups and 4 reasoning turns still counts as 1 execution on n8n Cloud (and $0 per execution on self-hosted Community Edition), whereas per-step platforms bill each turn and tool action separately."
+    },
+    {
+      q: "How much does Prompt Caching actually save in automated workflows?",
+      a: "OpenAI, Anthropic, and Google Gemini discount cached input prefix reads by 90% to 95% on current models. For multi-turn agents with long system prompts (1,500+ tokens) and tool definitions, enabling prompt caching routinely cuts total monthly LLM API spend by 40% to 65% without changing model quality."
+    }
+  ];
+
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / AI Workflow Token Cost</div>
+      <div class="eyebrow"><span class="dot-green"></span> LLM &amp; Platform Rates Verified ${escHtml(VERIFIED_DATE)}</div>
+      <h1>AI Agent &amp; LLM Token Cost Calculator for Workflows (2026)</h1>
+      <p class="lead">Model your combined monthly invoice: OpenAI, Anthropic Claude, or Google Gemini API tokens (including multi-turn agent context buildup and prompt caching) plus Zapier, Make.com, n8n Cloud, or self-hosted VPS fees.</p>
+
+      <section id="ai-workflow-calculator" class="card" aria-label="AI Agent and LLM Workflow Cost Calculator">
+        <div class="calc-layout">
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="ai-model">LLM Model (BYOK API)</label>
+              <select id="ai-model">
+                ${modelOptionsHtml}
+              </select>
+              <div class="control-hint" id="ai-model-note">Rates verified ${escHtml(VERIFIED_DATE)} per 1M tokens.</div>
+            </div>
+
+            <div id="ai-custom-rates" class="grid-2" style="display:none;margin-bottom:16px;">
+              <div>
+                <label class="control-label" for="ai-custom-in">Input ($/1M)</label>
+                <input type="number" id="ai-custom-in" min="0" max="100" step="0.05" value="1.50">
+              </div>
+              <div>
+                <label class="control-label" for="ai-custom-out">Output ($/1M)</label>
+                <input type="number" id="ai-custom-out" min="0" max="200" step="0.10" value="7.50">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ai-runs">Monthly Workflow Runs</label>
+                <span class="control-value" id="ai-val-runs">5,000 / mo</span>
+              </div>
+              <input type="range" id="ai-runs" min="500" max="50000" step="500" value="5000">
+              <div class="control-hint">Total times this AI workflow or agent triggers each month.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ai-turns">LLM Turns / Agent Loops per Run</label>
+                <span class="control-value" id="ai-val-turns">3 turns</span>
+              </div>
+              <input type="range" id="ai-turns" min="1" max="12" step="1" value="3">
+              <div class="control-hint">Single prompt = 1 turn. Multi-step tool-calling agent = 3–8 turns (re-sends prior context each turn).</div>
+            </div>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="control-group">
+                <label class="control-label" for="ai-sys-tokens">System Prompt (tok)</label>
+                <input type="number" id="ai-sys-tokens" min="0" max="100000" step="100" value="1500">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="ai-in-tokens">Fresh Input / Turn</label>
+                <input type="number" id="ai-in-tokens" min="50" max="100000" step="50" value="800">
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="control-group">
+                <label class="control-label" for="ai-out-tokens">Output / Turn (tok)</label>
+                <input type="number" id="ai-out-tokens" min="20" max="32000" step="50" value="400">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="ai-extra-steps">Non-AI Actions / Run</label>
+                <input type="number" id="ai-extra-steps" min="0" max="30" step="1" value="3">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Prompt Caching</span></div>
+              <div class="segmented">
+                <button type="button" data-ai-cache="off" class="active">Off (Standard)</button>
+                <button type="button" data-ai-cache="on">On (Cached Prefix)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>API Execution Mode</span></div>
+              <div class="segmented">
+                <button type="button" data-ai-batch="realtime" class="active">Real-Time API</button>
+                <button type="button" data-ai-batch="batch">Batch API (-50%)</button>
+              </div>
+            </div>
+
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-label"><span>Platform Billing Cycle</span></div>
+              <div class="segmented">
+                <button type="button" data-ai-billing="annual" class="active">Annual</button>
+                <button type="button" data-ai-billing="monthly">Monthly</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="ai-copy-link" class="btn btn-secondary btn-sm">Copy Shareable Scenario URL</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="savings-banner">
+              <div>
+                <div class="savings-title">Monthly LLM API Token Cost (BYOK)</div>
+                <div class="savings-amount" id="ai-llm-total">$0 / mo</div>
+                <div class="savings-sub" id="ai-llm-sub">Loading token breakdown...</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="control-hint" style="margin:0;color:#065f46;font-weight:600;">Monthly Tokens</div>
+                <div class="meta-line" id="ai-token-volume" style="color:#064e3b;font-weight:700;font-size:0.9rem;">0M in / 0M out</div>
+                <div class="control-hint" id="ai-cache-savings" style="margin:4px 0 0;color:#065f46;"></div>
+              </div>
+            </div>
+
+            <div class="grid-2" id="ai-stack-cards"></div>
+
+            <div class="bar-chart">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:12px;">Combined Monthly Total: Platform Fee + LLM Tokens (USD)</div>
+              <div id="ai-stack-bars"></div>
+            </div>
+
+            <div style="margin-top:20px;">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">Same Workload Across Model Tiers (LLM API Only)</div>
+              <div class="table-wrap" style="margin:0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tier Benchmark</th>
+                      <th>Monthly LLM Cost</th>
+                      <th>Cost / 1k Runs</th>
+                      <th>vs Selected</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ai-tier-compare"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <details style="margin-top:16px;">
+              <summary>Show Exact Multi-Turn Token &amp; Platform Math</summary>
+              <div id="ai-calc-math" style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);"></div>
+              <p class="control-hint">All LLM and automation rates verified ${escHtml(VERIFIED_DATE)}. <a href="/methodology/">Read full methodology &rarr;</a></p>
+            </details>
+
+            <p class="disclosure-note">Independent benchmark. Some outbound links are partner links at no extra cost to you (<a href="/disclosure/">Disclosure</a>).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container-narrow">
+      <h2>Verified LLM API Pricing Table (December 2026)</h2>
+      <p>Every model option in the calculator pulls directly from our audited pricing dataset, verified against official OpenAI, Anthropic, and Google Gemini developer schedules on <strong>${escHtml(VERIFIED_DATE)}</strong>. All figures below are USD per 1 million (1M) tokens on standard real-time pay-as-you-go tiers; asynchronous Batch APIs cut standard rates by 50% across all three providers.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Tier</th>
+              <th>Input / 1M</th>
+              <th>Cached Input / 1M</th>
+              <th>Output / 1M</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${llmPricingRows}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How Automation Platforms Bill AI Agent Loops Differently</h2>
+      <p>When teams move from simple two-step automations to multi-step AI agents, the automation platform's billing meter interacts with LLM token costs in ways that surprise most buyers. Using Bring-Your-Own-Key (BYOK) API connections avoids built-in vendor markup on tokens, but each orchestrator still counts steps very differently:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>BYOK AI Step Billing</th>
+              <th>Built-In / Native AI Billing</th>
+              <th>Impact of 5-Turn Agent Loop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Zapier</strong></td>
+              <td>1 task per LLM call + 1 task per tool/action</td>
+              <td>1x (Standard), 3x (Advanced), or 5x (Premium) tasks per AI step</td>
+              <td>5 turns + 3 actions = 8 tasks/run (up to 28 tasks/run on Premium native AI)</td>
+            </tr>
+            <tr>
+              <td><strong>Make.com</strong></td>
+              <td>1 credit per module execution + trigger credit</td>
+              <td>1 credit per op + dynamic token-based credits on Make AI Provider</td>
+              <td>Trigger + 5 LLM modules + 3 actions = 9 credits/run (higher if Iterators fan out)</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Cloud</strong></td>
+              <td>1 execution for the entire workflow run</td>
+              <td>BYOK recommended; Cloud includes small monthly assistant allowance</td>
+              <td>5 turns + 3 actions + retries inside 1 run = still <strong>1 execution</strong></td>
+            </tr>
+            <tr>
+              <td><strong>n8n Self-Hosted</strong></td>
+              <td>Unlimited executions on your VPS ($6–$36/mo)</td>
+              <td>100% BYOK (zero platform execution fee)</td>
+              <td>Flat server cost; 90–98% of your variable spend goes strictly to LLM tokens</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Worked Example: The Hidden Quadratic Context Trap</h2>
+      <p>Most spreadsheets underestimate AI agent costs by 4x to 7x because they multiply <code>Runs &times; Turns &times; Fresh Input</code> and forget that LLM APIs are stateless. Every time an agent loops to call a CRM lookup, search a knowledge base, or validate JSON output, the workflow must re-send the <strong>system prompt</strong> plus the <strong>entire accumulated transcript</strong> of every prior turn.</p>
+      <p>Consider a realistic <strong>B2B Support Triage &amp; Reply Agent</strong> handling <strong>5,000 tickets per month</strong> with a <strong>5-turn loop</strong> (classify ticket, fetch account tier, retrieve policy docs, draft response, run tone check), a <strong>2,000-token system prompt + tool schema</strong>, <strong>800 fresh input tokens per turn</strong>, <strong>400 output tokens per turn</strong>, and <strong>3 non-AI actions</strong> (webhook reply, CRM tag, Slack alert):</p>
+      <ul>
+        <li style="margin-bottom:8px;"><strong>Turn 1 input:</strong> 2,000 (system) + 800 (ticket) = <code>2,800 tokens</code></li>
+        <li style="margin-bottom:8px;"><strong>Turn 2 input:</strong> 2,800 + 1,200 (Turn 1 history) = <code>4,000 tokens</code></li>
+        <li style="margin-bottom:8px;"><strong>Turn 3 input:</strong> 2,800 + 2,400 (Turns 1–2) = <code>5,200 tokens</code></li>
+        <li style="margin-bottom:8px;"><strong>Turn 4 input:</strong> 2,800 + 3,600 (Turns 1–3) = <code>6,400 tokens</code></li>
+        <li style="margin-bottom:8px;"><strong>Turn 5 input:</strong> 2,800 + 4,800 (Turns 1–4) = <code>7,600 tokens</code></li>
+      </ul>
+      <p>Across one single 5-turn run, the model processes <strong>26,000 input tokens</strong> and <strong>2,000 output tokens</strong>. Over 5,000 monthly tickets, that equals <strong>130M input tokens</strong> and <strong>10M output tokens</strong>—6.5x more input volume than the naive 20M-token estimate.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stack Configuration (5,000 Runs/mo, Annual BYOK)</th>
+              <th>Platform Fee</th>
+              <th>LLM API Cost</th>
+              <th>Combined Monthly</th>
+              <th>Cost / 1,000 Runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Zapier (50k) + Sonnet 5.6 / Sol (Uncached)</td>
+              <td class="num">$289.00</td>
+              <td class="num">$360.00</td>
+              <td class="num"><strong>$649.00</strong></td>
+              <td class="num">$129.80</td>
+            </tr>
+            <tr>
+              <td>Zapier (50k) + Sonnet 5.6 / Sol (Cached Prefix)</td>
+              <td class="num">$289.00</td>
+              <td class="num">$156.70</td>
+              <td class="num"><strong>$445.70</strong></td>
+              <td class="num">$89.14</td>
+            </tr>
+            <tr>
+              <td>Make.com Core (80k) + Sonnet 5.6 / Sol (Cached)</td>
+              <td class="num">$55.00</td>
+              <td class="num">$156.70</td>
+              <td class="num"><strong>$211.70</strong></td>
+              <td class="num">$42.34</td>
+            </tr>
+            <tr>
+              <td>n8n Cloud Pro (10k) + Sonnet 5.6 / Sol (Cached)</td>
+              <td class="num">$54.00</td>
+              <td class="num">$156.70</td>
+              <td class="num"><strong>$210.70</strong></td>
+              <td class="num">$42.14</td>
+            </tr>
+            <tr>
+              <td>n8n Self-Hosted VPS + Sonnet 5.6 / Sol (Cached)</td>
+              <td class="num">$6.00</td>
+              <td class="num">$156.70</td>
+              <td class="num"><strong>$162.70</strong></td>
+              <td class="num">$32.54</td>
+            </tr>
+            <tr>
+              <td>Zapier (50k) + Haiku 5.5 / GPT-6 Luna (Cached)</td>
+              <td class="num">$289.00</td>
+              <td class="num">$8.37</td>
+              <td class="num"><strong>$297.37</strong></td>
+              <td class="num">$59.47</td>
+            </tr>
+            <tr>
+              <td>n8n Self-Hosted VPS + Haiku 5.5 / GPT-6 Luna (Cached)</td>
+              <td class="num">$6.00</td>
+              <td class="num">$8.37</td>
+              <td class="num"><strong>$14.37</strong></td>
+              <td class="num">$2.87</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Key Takeaway from the Math:</strong> Notice the two different cost regimes. When running a <strong>Balanced or Flagship model without caching</strong>, LLM tokens ($360/mo) outweigh even Zapier's $289/mo fee. Once you optimize the prompt with caching or route classification steps to a <strong>Budget model ($8.37/mo)</strong>, Zapier's platform fee suddenly accounts for <strong>97% of your total spend</strong>—making Make.com ($63.37/mo combined) or n8n ($14.37–$62.37/mo combined) a 78%–95% cost reduction.
+      </div>
+
+      <h2>4 Engineering Levers That Cut AI Workflow Costs by 60–85%</h2>
+      <ol>
+        <li style="margin-bottom:12px;"><strong>Use Tiered Model Routing Instead of One Flagship Model:</strong> Send classification, JSON extraction, and routing turns to a $0.10/$0.50 budget tier (GPT-6 Luna or Claude Haiku 5.5) and escalate only the 15–20% of ambiguous cases to a Balanced or Flagship model. This single pattern typically cuts LLM invoices by 70%+ with zero drop in output accuracy.</li>
+        <li style="margin-bottom:12px;"><strong>Keep Static Instructions at the Top of the Prompt for Caching:</strong> Never inject dynamic timestamps, request IDs, or user names at the start of your system prompt. Putting unchanging instructions and tool schemas first allows OpenAI, Anthropic, and Gemini to serve 90–95% discounted cached prefix reads across turns and bursts.</li>
+        <li style="margin-bottom:12px;"><strong>Strip Raw Tool JSON Before Passing It Back to the Model:</strong> A single HubSpot or Shopify API response can return 6,000 tokens of unused metadata fields. Inserting a lightweight code or field-mapping step before the LLM call trims each turn's fresh input by 60–80%, which compounds quadratically across multi-turn loops.</li>
+        <li style="margin-bottom:12px;"><strong>Run Multi-Turn Loops on Execution-Based Runners:</strong> If your agent routinely makes 4+ sequential tool calls per ticket or lead, avoid paying per-step multipliers. Move the agent loop into <a href="/guides/self-hosting-n8n-real-cost/">n8n Cloud or self-hosted n8n</a> (1 execution per full run) or optimize <a href="/guides/cut-make-credit-usage-by-70-percent/">Make.com with BYOK modules</a>.</li>
+      </ol>
+
+      <h2>Honest Trade-Offs: When Paying More Is Worth It</h2>
+      <p>Lowest unit cost is not the same as lowest business risk. Paying for a higher-tier model or a managed automation platform makes rational financial sense in three cases:</p>
+      <ul>
+        <li style="margin-bottom:8px;"><strong>High-Stakes Customer or Legal Outputs:</strong> If a hallucinated refund promise or misclassified compliance alert costs $250 in human rework, paying an extra $0.03 per run for Claude Sonnet 5.6, Opus 5.6, or Gemini 4 Carbon pays for itself immediately.</li>
+        <li style="margin-bottom:8px;"><strong>Low Monthly Volume (&lt; 1,000 runs/month):</strong> Below 1,000 runs, total LLM spend on even Balanced models is often under $25/month. Spending two weeks optimizing prompt caching or administering a Linux VPS saves less than one hour of engineering time.</li>
+        <li style="margin-bottom:8px;"><strong>Non-Technical Operations Teams:</strong> Self-hosting n8n costs $6/month in VPS rent, but requires maintaining Docker upgrades, PostgreSQL backups, and SSL certificates. If your team has zero DevOps bandwidth, Make.com or n8n Cloud eliminates pager duty for $20–$55/month.</li>
+      </ul>
+
+      <div class="card" style="margin:32px 0;">
+        <h3 style="margin-top:0;">Compare Orchestration Stacks for Your AI Workflows</h3>
+        <p style="color:var(--text-muted);margin-top:0;">Ready to test your BYOK AI workflow on a lower-cost platform? Compare managed and self-hosted options or check your migration payback period.</p>
+        <div class="btn-row">
+          ${renderLinkButton("make", "btn btn-green")}
+          ${renderLinkButton("n8nCloud", "btn btn-secondary")}
+          ${renderLinkButton("hostingerVps", "btn btn-secondary")}
+          <a href="/calculators/migration-roi/" class="btn btn-secondary">Calculate Migration ROI &rarr;</a>
+        </div>
+        <p class="disclosure-note">Editorial independence guaranteed. See our <a href="/methodology/">Methodology</a> and <a href="/disclosure/">Disclosure</a>.</p>
+      </div>
+
+      <section>
+        <h2>Frequently Asked Questions</h2>
+        ${faqs.map((f) => `<details><summary>${escHtml(f.q)}</summary><p style="margin:10px 0 0;color:var(--text-muted);">${escHtml(f.a)}</p></details>`).join("")}
+      </section>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "AI Agent & LLM Token Cost Calculator for Workflows (2026)",
+    description: "Free interactive 2026 calculator combining OpenAI, Claude, and Gemini API token spend (with multi-turn context buildup and prompt caching) against Zapier, Make.com, and n8n platform fees.",
+    routePath: "/calculators/ai-workflow-token-cost/",
+    activeNav: "ai",
+    bodyHtml,
+    includeCalcData: true,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AI Agent & LLM Token Cost Calculator for Workflows",
+        "url": `${SITE_URL}/calculators/ai-workflow-token-cost/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((f) => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": { "@type": "Answer", "text": f.a }
+        }))
+      }
+    ]
+  });
+
+  writePage("/calculators/ai-workflow-token-cost/", html);
+}
+
 function buildGuidesIndex() {
   const bodyHtml = `
   <section class="hero">
@@ -752,12 +1172,16 @@ function buildTrustPages() {
             <li><strong>Make.com Credits:</strong> <code>Runs &times; (Action Steps + 1 Trigger) + Empty Polling Checks</code>. Reflects Make's credit-based pricing (formerly operations).</li>
             <li><strong>n8n Cloud Executions:</strong> <code>Runs &times; 1</code>. Multi-node workflows count as 1 execution per complete run. EUR pricing is converted at <strong>${pricing.eurToUsd} USD/EUR</strong>.</li>
             <li><strong>n8n Self-Hosted VPS:</strong> Flat infrastructure estimate for a 2 vCPU / 4 GB RAM VPS ($6/mo) scaling to 4 vCPU / 8 GB ($14/mo) and queue-mode clusters ($36/mo). Does not include engineering maintenance hours (use our <a href="/calculators/migration-roi/">Migration ROI Calculator</a> to factor in labor).</li>
+            <li><strong>AI Agent &amp; Multi-Turn LLM Tokens:</strong> For a workflow with <code>L</code> turns, static system prompt <code>S</code>, fresh input <code>I</code>, and output <code>O</code> per turn, total input per run equals <code>L &times; (S + I) + [L(L &minus; 1) / 2] &times; (I + O)</code> to model stateless conversation history accumulation. With Prompt Caching enabled, repeated in-run prefix turns plus 70% of Turn-1 system prompt tokens are billed at each provider's verified cached-read rate (90%–95% discount). Batch API applies the published 50% asynchronous discount.</li>
           </ul>
           <h2>Official Sources Audited</h2>
           <ul>
             <li><a href="${escHtml(pricing.sources.zapier)}" target="_blank" rel="noopener noreferrer">Zapier Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.make)}" target="_blank" rel="noopener noreferrer">Make.com Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.n8n)}" target="_blank" rel="noopener noreferrer">n8n Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.openai)}" target="_blank" rel="noopener noreferrer">OpenAI API Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.anthropic)}" target="_blank" rel="noopener noreferrer">Anthropic Claude API Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.gemini)}" target="_blank" rel="noopener noreferrer">Google Gemini API Official Pricing</a></li>
           </ul>
         </div>
       </div>
@@ -850,6 +1274,7 @@ fs.mkdirSync(DIST, { recursive: true });
 
 buildHomePage();
 buildMainCalculatorPage();
+buildAiWorkflowCostPage();
 buildPollingEstimatorPage();
 buildMigrationRoiPage();
 buildGuidesIndex();

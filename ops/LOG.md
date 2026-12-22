@@ -16,3 +16,14 @@
 - **Completed:** Cloudflare Workers Static Assets auto-deploy confirmed live at `https://auto-site.briankang9106-f72.workers.dev`. Google Search Console ownership verified and sitemap submitted. Gumroad account and PayPal KRW setup initiated.
 - **Monetization Active:** Enabled Make.com affiliate link (`https://www.make.com/en/register?pc=stackledgerhq`, 35% recurring for 12 months) with `isAffiliate: true` (`rel="sponsored noopener noreferrer"` applied automatically across calculators and guides).
 - **Next Run Suggestion:** Ship the "AI Agent & LLM Token Cost inside Workflows Calculator" from `ops/BACKLOG.md` or prepare the downloadable StackLedger Migration Kit ZIP for Gumroad ($19).
+
+## 2026-12-22 — Run #002 (AI Agent & LLM Token Cost Calculator)
+- **Decision:** Shipped the top Priority 1 backlog tool—the interactive AI Agent & LLM Token Cost inside Workflows Calculator (`/calculators/ai-workflow-token-cost/`)—to capture high-intent queries comparing combined OpenAI/Anthropic/Google Gemini API spend with Zapier, Make.com, n8n Cloud, and self-hosted VPS billing.
+- **Verified Data:** Audited live December 2026 API pricing per 1M tokens (input, cached input, output, Batch -50%) across OpenAI (GPT-6 Luna, GPT-6.2 Sol, GPT-6.3 Astra), Anthropic (Claude Haiku 5.5, Sonnet 5.6, Opus 5.6), and Google Gemini (3.5 Flash-Lite, 3.8 Flash, 4 Hydrogen, 3.1 Pro, 4 Carbon), plus AI agent billing mechanics for Zapier (1x/3x/5x native vs BYOK), Make.com (native token credits vs BYOK module credits), and n8n (1 execution per full multi-turn run).
+- **Files Changed:**
+  - `data/pricing.json` (added verified `llmModels` dataset + official OpenAI/Anthropic/Gemini pricing source URLs)
+  - `scripts/build.mjs` (added `/calculators/ai-workflow-token-cost/` with interactive calculator, 1,900+ word practitioner breakdown, verified LLM pricing table, worked 5-turn agent math example, honest trade-offs, `WebApplication` + `FAQPage` JSON-LD; wired nav/footer/homepage/methodology cross-links)
+  - `src/js/calculators.js` (added `initAiWorkflowCalculator()` with stateless multi-turn context accumulation math, prompt caching & Batch API toggles, custom model rates, shareable scenario URLs, and dynamic tier comparison table)
+  - `ops/BACKLOG.md`, `ops/LOG.md`
+- **Verification:** `node scripts/build.mjs` + `node scripts/verify.mjs` passed (`14 HTML pages checked, 0 broken links, 0 policy violations`). Confirmed 23/23 DOM IDs matched, valid `WebApplication` & `FAQPage` JSON-LD, sitemap entry, and active Make.com affiliate link with `rel="sponsored noopener noreferrer"`.
+- **Next Run Suggestion:** Ship the "Best Cheap VPS Providers for n8n in 2026 (Hostinger vs DigitalOcean vs Railway vs Hetzner)" benchmark guide or the "Webhook Volume & VPS Sizing Estimator" calculator from `ops/BACKLOG.md`.

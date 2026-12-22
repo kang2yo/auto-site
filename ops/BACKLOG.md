@@ -4,7 +4,7 @@
 - [x] Main Automation Cost Calculator: Zapier vs Make.com vs n8n Cloud vs n8n Self-Hosted (`/calculators/zapier-vs-make-vs-n8n/`)
 - [x] Polling vs Webhook Credit Burn Estimator (`/calculators/polling-credit-estimator/`)
 - [x] Migration ROI & Break-Even Calculator (`/calculators/migration-roi/`)
-- [ ] AI Agent & LLM Token Cost inside Workflows Calculator (OpenAI / Gemini / Claude API cost + automation platform fee combined)
+- [x] AI Agent & LLM Token Cost inside Workflows Calculator (`/calculators/ai-workflow-token-cost/`)
 - [ ] Webhook Volume & VPS Sizing Estimator (Estimate CPU/RAM/PostgreSQL/Redis requirements for self-hosted n8n)
 - [ ] Agency Multi-Client Automation Margin Calculator (Markup & per-client cost breakdown for automation freelancers)
 

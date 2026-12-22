@@ -4,7 +4,10 @@
   "sources": {
     "zapier": "https://zapier.com/pricing",
     "make": "https://www.make.com/en/pricing",
-    "n8n": "https://n8n.io/pricing/"
+    "n8n": "https://n8n.io/pricing/",
+    "openai": "https://openai.com/api/pricing/",
+    "anthropic": "https://platform.claude.com/",
+    "gemini": "https://ai.google.dev/gemini-api/docs/pricing"
   },
   "zapier": {
     "name": "Zapier",
@@ -99,5 +102,117 @@
       { "maxRuns": 100000, "label": "Mid VPS (4 vCPU / 8GB + Redis)", "monthlyUsd": 14.00 },
       { "maxRuns": 1000000, "label": "Queue-Mode Cluster (Worker + DB)", "monthlyUsd": 36.00 }
     ]
-  }
+  },
+  "llmModels": [
+    {
+      "id": "openai-gpt-6-luna",
+      "provider": "OpenAI",
+      "name": "GPT-6 Luna",
+      "tier": "Budget",
+      "inputPer1M": 0.10,
+      "cachedInputPer1M": 0.01,
+      "outputPer1M": 0.50,
+      "note": "High-volume triage, extraction, and classification."
+    },
+    {
+      "id": "anthropic-claude-haiku-5-5",
+      "provider": "Anthropic",
+      "name": "Claude Haiku 5.5",
+      "tier": "Budget",
+      "inputPer1M": 0.10,
+      "cachedInputPer1M": 0.01,
+      "outputPer1M": 0.50,
+      "note": "Standard rate for prompts ≤100K tokens; 5x above 100K."
+    },
+    {
+      "id": "google-gemini-3-5-flash-lite",
+      "provider": "Google",
+      "name": "Gemini 3.5 Flash-Lite",
+      "tier": "Budget",
+      "inputPer1M": 0.30,
+      "cachedInputPer1M": 0.03,
+      "outputPer1M": 2.50,
+      "note": "Low-latency structured extraction; up to 90% cache read discount."
+    },
+    {
+      "id": "google-gemini-3-8-flash",
+      "provider": "Google",
+      "name": "Gemini 3.8 Flash",
+      "tier": "Fast",
+      "inputPer1M": 0.75,
+      "cachedInputPer1M": 0.075,
+      "outputPer1M": 3.75,
+      "note": "Introductory rate through Dec 31, 2026 ($1.50/$7.50 standard Jan 2027)."
+    },
+    {
+      "id": "google-gemini-4-hydrogen",
+      "provider": "Google",
+      "name": "Gemini 4 Hydrogen",
+      "tier": "Fast",
+      "inputPer1M": 1.50,
+      "cachedInputPer1M": 0.075,
+      "outputPer1M": 7.50,
+      "note": "95% cached input discount (0.05x base input)."
+    },
+    {
+      "id": "openai-gpt-6-2-sol",
+      "provider": "OpenAI",
+      "name": "GPT-6.2 Sol",
+      "tier": "Balanced",
+      "inputPer1M": 2.00,
+      "cachedInputPer1M": 0.10,
+      "outputPer1M": 10.00,
+      "note": "General-purpose agent workhorse; 95% cached input discount."
+    },
+    {
+      "id": "anthropic-claude-sonnet-5-6",
+      "provider": "Anthropic",
+      "name": "Claude Sonnet 5.6",
+      "tier": "Balanced",
+      "inputPer1M": 2.00,
+      "cachedInputPer1M": 0.10,
+      "outputPer1M": 10.00,
+      "note": "Tool-calling & agent workhorse; 95% cached read discount."
+    },
+    {
+      "id": "google-gemini-3-1-pro",
+      "provider": "Google",
+      "name": "Gemini 3.1 Pro",
+      "tier": "Balanced",
+      "inputPer1M": 2.00,
+      "cachedInputPer1M": 0.20,
+      "outputPer1M": 12.00,
+      "note": "Prompts ≤200K tokens; doubles to $4.00/$18.00 above 200K."
+    },
+    {
+      "id": "anthropic-claude-opus-5-6",
+      "provider": "Anthropic",
+      "name": "Claude Opus 5.6",
+      "tier": "Flagship",
+      "inputPer1M": 4.00,
+      "cachedInputPer1M": 0.20,
+      "outputPer1M": 20.00,
+      "note": "Deep reasoning & complex multi-tool synthesis; 95% cache read discount."
+    },
+    {
+      "id": "google-gemini-4-carbon",
+      "provider": "Google",
+      "name": "Gemini 4 Carbon",
+      "tier": "Flagship",
+      "inputPer1M": 4.00,
+      "cachedInputPer1M": 0.20,
+      "outputPer1M": 20.00,
+      "note": "Advanced reasoning model; 95% cached input discount."
+    },
+    {
+      "id": "openai-gpt-6-3-astra",
+      "provider": "OpenAI",
+      "name": "GPT-6.3 Astra",
+      "tier": "Flagship",
+      "inputPer1M": 8.00,
+      "cachedInputPer1M": 0.40,
+      "outputPer1M": 40.00,
+      "note": "Frontier flagship tier; 95% cached input discount."
+    }
+  ]
 }
