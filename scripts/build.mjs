@@ -61,6 +61,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escHtml(fullTitle)}</title>
   <meta name="description" content="${escHtml(description)}">
+  <meta name="google-site-verification" content="zOPr6BTuejPFfGd5545KoiMmzdoo4OoeftsA17y7ED8">
   <link rel="canonical" href="${escHtml(canonical)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escHtml(fullTitle)}">
@@ -809,6 +810,16 @@ function buildSupportFiles() {
   fs.mkdirSync(assetsDir, { recursive: true });
   fs.copyFileSync(path.join(ROOT, "src/styles/main.css"), path.join(assetsDir, "main.css"));
   fs.copyFileSync(path.join(ROOT, "src/js/calculators.js"), path.join(assetsDir, "calculators.js"));
+
+  // Copy public/ verification & root static files into dist/
+  const publicDir = path.join(ROOT, "public");
+  if (fs.existsSync(publicDir)) {
+    for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
+      if (entry.isFile()) {
+        fs.copyFileSync(path.join(publicDir, entry.name), path.join(DIST, entry.name));
+      }
+    }
+  }
 
   // Sitemap
   const urls = allRoutes.map((r) => `  <url>\n    <loc>${SITE_URL}${r}</loc>\n    <lastmod>${VERIFIED_DATE}</lastmod>\n  </url>`).join("\n");

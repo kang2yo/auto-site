@@ -1,28 +1,35 @@
-# Owner Action Queue (Zero-Cost First)
+# Owner Action Queue (South Korea Payout-Verified, $0 Upfront)
 
-All items below are $0 upfront. Complete them at your own pace and drop the resulting URLs/IDs into `data/affiliates.json` (or paste them in chat).
+All items below are $0 upfront and verified for South Korea payout compatibility.
 
-## Step 1 — Go Live Now (Completed)
+## Step 1 — Go Live (Completed)
 - [x] Deployed via Cloudflare Workers Static Assets: `https://auto-site.briankang9106-f72.workers.dev`
 
-## Step 2 — Search Indexing (Free, Recommended Within Week 1)
-2. **Google Search Console:**
-   - Add URL-prefix property: `https://auto-site.briankang9106-f72.workers.dev/`
-   - Submit sitemap: `https://auto-site.briankang9106-f72.workers.dev/sitemap.xml`
+## Step 2 — Google Search Console (In Progress)
+- [x] Verification HTML file (`googleee5b58d37a6973b0.html`) & meta tag embedded in site build
+- [ ] Click **Verify** in Search Console once Cloudflare finishes deploying
+- [ ] Submit sitemap: `https://auto-site.briankang9106-f72.workers.dev/sitemap.xml`
 
-## Step 3 — Revenue Activation (All Free to Join, Zero Upfront Cost)
-3. **Make.com Affiliate Program (35% recurring for 12 months):**
+## Step 3 — Revenue Activation (Verified for South Korea Payouts)
+1. **Gumroad (Digital Templates / Migration Kit — Easiest KR Payout):**
+   - Signup: https://gumroad.com
+   - Payout in Korea: **Direct deposit to Korean bank account (KRW, min ~40,000 KRW)** or **PayPal**. Acts as Merchant of Record (handles global VAT/sales tax).
+2. **n8n Affiliate Program (30% recurring / 12 months):**
+   - Apply: https://n8n.io/affiliates/
+   - Payout in Korea: **PayPal** (min €100 EUR).
+3. **Hostinger Affiliate Program (up to 40% on VPS):**
+   - Apply: https://www.hostinger.com/affiliates
+   - Payout in Korea: **PayPal** or **Wire Transfer** (min $50–$100).
+4. **Make.com Affiliate Program (35% recurring / 12 months):**
    - Self-serve signup: https://www.make.com/en/partners/affiliates
-   - Paste your referral link into `data/affiliates.json` -> `links.make.url` and set `"isAffiliate": true`
-4. **n8n Affiliate Program (30% recurring for 12 months via PartnerStack):**
-   - Apply at: https://n8n.io/affiliates/
-   - Paste link into `data/affiliates.json` -> `links.n8nCloud.url` and set `"isAffiliate": true`
-5. **VPS Hosting Affiliates (for Self-Hosted n8n traffic):**
-   - Hostinger (up to 40%): https://www.hostinger.com/affiliates
-   - Railway (15% recurring): https://railway.com/affiliate
-   - DigitalOcean (10% recurring): https://www.digitalocean.com/partners/affiliates
-6. **Digital Product Storefront (Optional, $0 until a sale happens):**
-   - Create a free Gumroad or Lemon Squeezy account to host the upcoming StackLedger Migration Kit ($19).
+   - Payout in Korea: **Wise** -> direct KRW deposit to Korean bank account via PayGate (min $100 USD + 3 paying users; personal Wise account recommended; must complete PayGate ID check within 2 business days of first payout).
+5. **DigitalOcean Affiliate (Optional, 10% recurring / 12 months):**
+   - Apply via **CJ Affiliate** (NOT the in-app referral link, which only pays platform credits): https://www.digitalocean.com/partners/affiliates
+   - Payout in Korea: **Payoneer** or **PayPal** via CJ.
+
+### Excluded for South Korea
+- **Railway:** Excluded from primary list because cash payouts rely on Stripe Connect (restricted for local SK personal bank payouts).
+- **Lemon Squeezy:** Excluded because new store sign-ups have been deprecated/sunsetting. Use Gumroad instead.
 
 ## Step 4 — Only After Real Traffic Proves Out
-7. **Custom Domain + AdSense:** Do NOT buy a domain yet. Revisit only once Search Console shows consistent impressions/clicks or affiliate conversions.
+- Custom `.com` domain + Google AdSense ONLY after Search Console shows real organic clicks/impressions.

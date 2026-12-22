@@ -17,6 +17,13 @@
 - Never use fake user testimonials, fabricated case studies, or inflated savings claims.
 - Always include honest trade-offs (e.g., n8n self-hosting costs maintenance time and lacks enterprise SSO on Community Edition).
 
+## 3.5 Legal & Compliance Zero-Risk Rules (Non-Negotiable)
+- **Copyright & Trademarks:** Never copy text from third-party blogs or embed trademarked vendor logos without license. All guides, code, and tables must be original works based on publicly published pricing facts.
+- **No Deceptive Claims:** Never fabricate user reviews, testimonials, screenshots, or guaranteed ROI claims.
+- **Affiliate Transparency (FTC / Korean Fair Trade Act):** Whenever `isAffiliate: true` is active on any link, keep `rel="sponsored noopener noreferrer"` and clear disclosure text visible on-page and at `/disclosure/`.
+- **Zero Personal Data Collection:** Do not add user logins, tracking pixels, cookies, or contact forms that store PII without explicit owner approval and a matching privacy policy.
+- **No Unlawful Scraping/Bypassing:** Never publish scripts or guides that bypass paywalls, CAPTCHAs, authentication gates, or violate computer misuse laws.
+
 ## 4. Tri-Weekly Automation Loop (Mon / Wed / Fri)
 Each scheduled run MUST follow this exact sequence:
 1. Read `ops/LOG.md`, `ops/BACKLOG.md`, and `data/affiliates.json`.

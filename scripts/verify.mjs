@@ -49,7 +49,7 @@ const forbiddenPatterns = [
 ];
 
 const files = fs.existsSync(DIST) ? walk(DIST) : [];
-const htmlFiles = files.filter((f) => f.endsWith(".html"));
+const htmlFiles = files.filter((f) => f.endsWith(".html") && !/^google[a-z0-9]+\.html$/i.test(path.basename(f)));
 
 if (htmlFiles.length < 8) {
   errors.push(`Expected at least 8 HTML pages, found ${htmlFiles.length}`);
