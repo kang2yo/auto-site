@@ -1,0 +1,235 @@
+[
+  {
+    "slug": "zapier-vs-make-vs-n8n-pricing-2026",
+    "title": "Zapier vs Make.com vs n8n Pricing in 2026: Tasks vs Credits vs Executions",
+    "metaDescription": "Line-by-line 2026 pricing breakdown comparing Zapier tasks, Make.com credits, n8n Cloud executions, and self-hosted VPS costs across 3 real workflow scenarios.",
+    "published": "2026-12-22",
+    "updated": "2026-12-22",
+    "readTime": "8 min read",
+    "category": "Pricing Benchmark",
+    "summary": "Why two workflows with identical business outcomes can cost $189/month on Zapier, $29/month on Make.com, or €20/month on n8n Cloud—and where each billing unit actually traps teams.",
+    "sections": [
+      {
+        "heading": "Why Comparing Sticker Prices Misleads Almost Everyone",
+        "paragraphs": [
+          "Most comparison tables put Zapier ($19.99/mo), Make.com (~$12/mo), and n8n Cloud (€20/mo) side by side and declare a winner. That comparison is meaningless until you translate your workload into each platform's billing unit.",
+          "Zapier bills per successful action step (Tasks). Make.com bills per executed module—including triggers and empty polling checks (Credits). n8n Cloud bills per complete workflow run regardless of whether that workflow has 3 nodes or 45 nodes (Executions)."
+        ]
+      },
+      {
+        "heading": "Billing Unit Rules Side-by-Side (Verified December 2026)",
+        "table": {
+          "headers": ["Platform", "Billing Unit", "Trigger Cost", "Filters / Routers", "Multi-Step Multiplier"],
+          "rows": [
+            ["Zapier", "Tasks", "0 tasks", "0 tasks (Filters, Paths, Formatters)", "10-step Zap = 10 tasks/run"],
+            ["Make.com", "Credits", "1 credit (even empty polls)", "Filters/Routers = 0; Iterators multiply downstream", "10-module Scenario = ~11 credits/run"],
+            ["n8n Cloud", "Executions", "Included in 1 execution", "0 extra cost", "50-node Workflow = 1 execution/run"],
+            ["n8n Self-Hosted", "Server Infra", "Unlimited*", "Unlimited*", "Flat VPS ($6–$14/mo typical)"]
+          ]
+        }
+      },
+      {
+        "heading": "3 Real-World Workload Scenarios",
+        "paragraphs": [
+          "To make the math concrete, let's run three realistic automation profiles using annual billing rates verified in December 2026."
+        ],
+        "table": {
+          "headers": ["Scenario", "Zapier (Annual)", "Make.com Core (Annual)", "n8n Cloud (Annual)", "n8n Self-Hosted"],
+          "rows": [
+            ["A. Solo Lead Router: 1,500 runs/mo, 4 actions, webhooks", "$49/mo (2k tier → needs 6k = $89-$129/mo)", "$12/mo (10k credits)", "€20/mo (~$21.60)", "~$6/mo VPS"],
+            ["B. E-Commerce Ops: 5,000 runs/mo, 8 actions, 2k empty polls", "$289/mo (50k tasks)", "$55/mo (80k credits)", "€50/mo (~$54, Pro 10k)", "~$6/mo VPS"],
+            ["C. Heavy Data Enrichment: 8,000 runs/mo, 15 actions", "$899/mo (200k tasks)", "$99/mo (150k credits)", "€50/mo (~$54, Pro 10k)", "~$6–$14/mo VPS"]
+          ]
+        }
+      },
+      {
+        "heading": "Where Each Platform Wins Honestly",
+        "bullets": [
+          "<strong>Choose Zapier when:</strong> Your team is non-technical, your volume is under 2,000 tasks/month, and you need instant connectivity to niche legacy SaaS apps without writing HTTP requests.",
+          "<strong>Choose Make.com when:</strong> You run 3,000 to 150,000 module actions/month, want a visual drag-and-drop canvas with built-in routers/iterators, and want 60–80% lower bills than Zapier without managing servers.",
+          "<strong>Choose n8n Cloud when:</strong> Your workflows are deep (8+ steps per run) or loop over batches of records. Because n8n charges 1 execution for the whole run, complex AI agent pipelines are dramatically cheaper.",
+          "<strong>Choose n8n Self-Hosted when:</strong> You have basic Docker/Linux comfort, high execution volume (>10,000 runs/month), or strict data-residency policies—and you accept 1–2 hours/month of server hygiene."
+        ]
+      }
+    ],
+    "ctaLinks": ["make", "n8nCloud", "hostingerVps"],
+    "faqs": [
+      {
+        "q": "Does Zapier charge tasks for Filters and Formatters in 2026?",
+        "a": "No. Triggers, Filters, Paths, Formatters, and Delays cost 0 tasks on Zapier. Only successful action steps consume tasks."
+      },
+      {
+        "q": "Why did my Make.com credit usage spike overnight?",
+        "a": "Usually one of two culprits: a polling trigger running every 1 minute (43,200 credits/month per scenario even with zero new records) or an Iterator splitting an array of 500 items into 500 downstream module executions."
+      },
+      {
+        "q": "Is n8n Community Edition really free for commercial workflows?",
+        "a": "Yes, under n8n's Sustainable Use License you can run internal business automations on your own VPS for free. You cannot resell hosted n8n access as a competing platform, and enterprise features like SAML SSO or Git environments require a paid license."
+      }
+    ]
+  },
+  {
+    "slug": "self-hosting-n8n-real-cost",
+    "title": "The Real Cost of Self-Hosting n8n in 2026: VPS, Backups & Maintenance Math",
+    "metaDescription": "Don't fall for the '$4/month forever' myth. Here is the honest total cost of self-hosting n8n on Hostinger, DigitalOcean, or Railway vs n8n Cloud.",
+    "published": "2026-12-22",
+    "updated": "2026-12-22",
+    "readTime": "7 min read",
+    "category": "Infrastructure",
+    "summary": "Self-hosting n8n can cut a $300/month automation bill down to $6–$14/month—unless hidden maintenance time and misconfigured backups erase your savings.",
+    "sections": [
+      {
+        "heading": "Infrastructure Sticker Price vs Total Cost of Ownership",
+        "paragraphs": [
+          "Every YouTube tutorial celebrates hosting n8n for $5/month. The server bill is real, but for a business or freelancer billing $50–$120/hour, server rent is only half the equation.",
+          "To make a rational choice between n8n Cloud (€20–€50/mo) and self-hosting, add your realistic monthly maintenance time (upgrades, SSL/proxy renewals, webhook outages, disk-full incidents) to the VPS invoice."
+        ]
+      },
+      {
+        "heading": "Hosting Options Compared (2 vCPU / 4 GB RAM Baseline)",
+        "table": {
+          "headers": ["Hosting Route", "Typical Monthly Cost", "Setup Time", "Maintenance Effort", "Best Fit"],
+          "rows": [
+            ["Hostinger VPS (1-click n8n)", "$5–$9 / mo", "10–15 min", "Low–Medium (Docker updates)", "Budget solo builders & agencies"],
+            ["Railway (Managed Template)", "$5–$15 / mo (usage)", "5 min", "Very Low (no OS patching)", "Devs who want zero Linux admin"],
+            ["DigitalOcean Droplet", "$12–$24 / mo", "20–30 min", "Medium (self-managed)", "Teams already on DO"],
+            ["n8n Cloud Starter / Pro", "€20–€50 / mo (~$22–$54)", "1 min", "Zero (managed by n8n)", "Teams valuing uptime over $30/mo"]
+          ]
+        }
+      },
+      {
+        "heading": "The Break-Even Rule of Thumb",
+        "bullets": [
+          "<strong>Under 2,500 executions/month:</strong> n8n Cloud Starter (€20/mo) is almost always smarter than self-hosting. Saving $14/month isn't worth debugging a broken webhook certificate on a Friday night.",
+          "<strong>2,500 to 10,000 executions/month:</strong> Compare n8n Cloud Pro (€50/mo) against Railway (~$10–$15/mo). If your workflows are mission-critical and you have zero DevOps experience, stay on Cloud.",
+          "<strong>10,000+ executions/month or heavy AI loops:</strong> Self-hosting on a 4 GB–8 GB VPS with PostgreSQL and automatic daily backups pays back setup effort in the first 30 days."
+        ]
+      },
+      {
+        "heading": "4 Non-Negotiable Production Checklist Items",
+        "bullets": [
+          "Use <strong>PostgreSQL</strong> instead of default SQLite once you exceed ~500 daily executions.",
+          "Set <code>EXECUTIONS_DATA_PRUNE=true</code> and <code>EXECUTIONS_DATA_MAX_AGE=168</code> so execution logs never fill your VPS disk and crash the instance.",
+          "Export encrypted credentials and workflow JSONs to private Git or object storage nightly.",
+          "Attach an external uptime monitor (free tier) to your n8n <code>/healthz</code> endpoint."
+        ]
+      }
+    ],
+    "ctaLinks": ["hostingerVps", "railway", "digitalOcean", "n8nCloud"],
+    "faqs": [
+      {
+        "q": "How much RAM does self-hosted n8n actually need?",
+        "a": "1 GB RAM instances regularly crash with out-of-memory errors when parsing large JSON arrays or running Puppeteer/PDF nodes. Start with at least 2 vCPU and 4 GB RAM."
+      },
+      {
+        "q": "Can I migrate from n8n Cloud to Self-Hosted later?",
+        "a": "Yes. Workflows export as standard JSON files. You only need to re-enter OAuth credentials and update webhook URLs on external services."
+      }
+    ]
+  },
+  {
+    "slug": "cut-make-credit-usage-by-70-percent",
+    "title": "How to Cut Make.com Credit Usage by 50–70% Without Breaking Workflows",
+    "metaDescription": "7 field-tested techniques to stop Make.com credit burn: replace polling triggers, move filters upstream, batch with aggregators, and fix iterator explosions.",
+    "published": "2026-12-22",
+    "updated": "2026-12-22",
+    "readTime": "6 min read",
+    "category": "Optimization",
+    "summary": "Before upgrading to a $99+ Make.com tier, audit these seven architectural leaks that routinely account for more than half of a workspace's monthly credit bill.",
+    "sections": [
+      {
+        "heading": "1. Kill 1-Minute Polling Triggers Immediately",
+        "paragraphs": [
+          "A single Make scenario polling Google Sheets or Gmail every 1 minute executes 43,200 times per month—even if only 50 new rows arrive all month. That single setting burns over four full 10,000-credit Core plans on empty checks.",
+          "Replace polling triggers with instant Webhooks whenever the source app supports them. If polling is unavoidable, increase the interval from 1 minute to 15 or 30 minutes and restrict the schedule to business hours."
+        ]
+      },
+      {
+        "heading": "2. Place Filters Immediately After the Trigger",
+        "paragraphs": [
+          "Filters in Make cost 0 credits. Every module placed before a filter executes on every incoming bundle. Moving a single filter ahead of an enrichment or lookup module routinely eliminates 40–60% of downstream credits."
+        ]
+      },
+      {
+        "heading": "3. Watch Out for Iterator Explosions",
+        "paragraphs": [
+          "When an Iterator splits a 200-item order array, every module placed after it runs 200 times (200 credits per module). If you have 4 downstream modules, one incoming order burns 800 credits. Use an Array Aggregator or JSON transform to send a single batched API request instead."
+        ]
+      },
+      {
+        "heading": "Quick Credit Audit Checklist",
+        "table": {
+          "headers": ["Leak Pattern", "Typical Credit Waste", "Fix", "Difficulty"],
+          "rows": [
+            ["1-min polling on quiet source", "30,000–43,000 / mo", "Switch to Webhook or 15-min window", "Easy (5 min)"],
+            ["Per-row Google Sheets updates", "5x–50x multiplier", "Use Bulk Add Rows / API batch", "Medium (20 min)"],
+            ["Downstream filter placement", "30%–60% of runs", "Move filter to link #1 after trigger", "Easy (2 min)"],
+            ["Multi-step AI formatting chains", "3–6 credits/item", "Combine into 1 structured JSON prompt", "Easy (10 min)"]
+          ]
+        }
+      }
+    ],
+    "ctaLinks": ["make", "n8nCloud"],
+    "faqs": [
+      {
+        "q": "Do Make.com filters or routers consume credits?",
+        "a": "No. Filters and routers themselves do not consume credits, which makes early filtering the highest-ROI optimization in Make."
+      },
+      {
+        "q": "When is it cheaper to move from Make.com to n8n?",
+        "a": "If you have already switched to webhooks and batched arrays, and you still consume over 40,000–80,000 credits/month because your scenarios have 10+ modules per run, n8n's per-execution model will usually cut your bill in half."
+      }
+    ]
+  },
+  {
+    "slug": "migrating-from-zapier-to-n8n-checklist",
+    "title": "Zero-Downtime Zapier to n8n Migration Checklist (2026 Playbook)",
+    "metaDescription": "Step-by-step migration plan to move production workflows from Zapier to n8n without dropping leads, duplicating CRM records, or breaking webhooks.",
+    "published": "2026-12-22",
+    "updated": "2026-12-22",
+    "readTime": "7 min read",
+    "category": "Migration Playbook",
+    "summary": "Most teams break production automations by migrating every Zap in one weekend. Use this phased shadow-run checklist to cut costs safely.",
+    "sections": [
+      {
+        "heading": "Phase 1: Audit by Cost Concentration (Pareto Rule)",
+        "paragraphs": [
+          "Open Zapier Task History for the last 30 days and sort by task consumption. In nearly every workspace, 20% of Zaps generate 80% of the bill. Migrate only the top 3–5 highest-task Zaps first—leave low-volume convenience Zaps on Zapier's smallest tier until the big savings are locked in."
+        ]
+      },
+      {
+        "heading": "Phase 2: Map Zapier Concepts to n8n Nodes",
+        "table": {
+          "headers": ["Zapier Feature", "n8n Equivalent", "Migration Gotcha"],
+          "rows": [
+            ["Trigger (Webhook)", "Webhook Node", "Use Production URL, not Test URL, before go-live"],
+            ["Formatter by Zapier", "Edit Fields (Set) / Code Node", "Expressions use {{ $json.field }} syntax"],
+            ["Paths / Filters", "IF Node / Switch Node", "Check empty vs undefined strings explicitly"],
+            ["Zapier Tables / Storage", "Data Store / Postgres / Airtable", "Plan state migration before turning off Zap"],
+            ["Error Notifications", "Error Trigger Workflow", "Build 1 global Slack/Email Error Workflow first"]
+          ]
+        }
+      },
+      {
+        "heading": "Phase 3: Shadow-Run & Cutover Protocol",
+        "bullets": [
+          "<strong>Step 1:</strong> Build a single global Error Workflow in n8n (copy our free JSON blueprint on the Templates page) so failed runs alert Slack or Email immediately.",
+          "<strong>Step 2:</strong> Duplicate incoming webhooks or test against a staging CRM/sheet for 48 hours to verify field mappings and edge cases (missing emails, null arrays, timezone offsets).",
+          "<strong>Step 3:</strong> Switch the live webhook endpoint during low-traffic hours, pause (do not delete) the legacy Zap for 14 days as a rollback net.",
+          "<strong>Step 4:</strong> Downgrade your Zapier tier only after 14 clean days in n8n."
+        ]
+      }
+    ],
+    "ctaLinks": ["n8nCloud", "hostingerVps", "migrationKitProduct"],
+    "faqs": [
+      {
+        "q": "How long does it take to migrate one average Zap to n8n?",
+        "a": "Simple 3–5 step webhook Zaps take 30–60 minutes including testing. Complex multi-path Zaps with custom auth or CRM deduplication typically take 2–3 hours."
+      },
+      {
+        "q": "Can I import Zapier JSON directly into n8n?",
+        "a": "No native 1-to-1 importer reliably translates authentication and formatter expressions. Rebuilding cleanly with n8n's batch and IF/Switch nodes produces far cleaner, cheaper workflows."
+      }
+    ]
+  }
+]

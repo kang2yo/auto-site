@@ -1,0 +1,103 @@
+{
+  "lastVerified": "2026-12-22",
+  "eurToUsd": 1.08,
+  "sources": {
+    "zapier": "https://zapier.com/pricing",
+    "make": "https://www.make.com/en/pricing",
+    "n8n": "https://n8n.io/pricing/"
+  },
+  "zapier": {
+    "name": "Zapier",
+    "unit": "Tasks",
+    "billingNote": "Triggers, Filters, Paths, Formatters, and Delays cost 0 tasks. Each successful action step costs 1 task.",
+    "freeLimit": 100,
+    "plans": {
+      "solo": {
+        "label": "Professional",
+        "tiers": [
+          { "tasks": 750, "annual": 19.99, "monthly": 29.99 },
+          { "tasks": 2000, "annual": 49.00, "monthly": 73.50 },
+          { "tasks": 5000, "annual": 89.00, "monthly": 133.50 },
+          { "tasks": 10000, "annual": 129.00, "monthly": 193.50 },
+          { "tasks": 20000, "annual": 189.00, "monthly": 283.50 },
+          { "tasks": 50000, "annual": 289.00, "monthly": 433.50 },
+          { "tasks": 100000, "annual": 509.00, "monthly": 763.50 },
+          { "tasks": 200000, "annual": 899.00, "monthly": 1348.50 },
+          { "tasks": 500000, "annual": 1799.00, "monthly": 2698.50 }
+        ]
+      },
+      "team": {
+        "label": "Team",
+        "tiers": [
+          { "tasks": 2000, "annual": 69.00, "monthly": 103.50 },
+          { "tasks": 5000, "annual": 119.00, "monthly": 178.50 },
+          { "tasks": 10000, "annual": 169.00, "monthly": 253.50 },
+          { "tasks": 20000, "annual": 249.00, "monthly": 373.50 },
+          { "tasks": 50000, "annual": 399.00, "monthly": 598.50 },
+          { "tasks": 100000, "annual": 699.00, "monthly": 1048.50 },
+          { "tasks": 200000, "annual": 1199.00, "monthly": 1798.50 },
+          { "tasks": 500000, "annual": 2299.00, "monthly": 3448.50 }
+        ]
+      }
+    }
+  },
+  "make": {
+    "name": "Make.com",
+    "unit": "Credits",
+    "billingNote": "Every executed module action consumes 1 credit. Empty polling checks also consume 1 credit each.",
+    "freeLimit": 1000,
+    "plans": {
+      "solo": {
+        "label": "Core",
+        "tiers": [
+          { "credits": 10000, "annual": 12.00, "monthly": 16.00 },
+          { "credits": 20000, "annual": 18.00, "monthly": 22.00 },
+          { "credits": 40000, "annual": 29.00, "monthly": 34.00 },
+          { "credits": 80000, "annual": 55.00, "monthly": 65.00 },
+          { "credits": 150000, "annual": 99.00, "monthly": 116.00 },
+          { "credits": 300000, "annual": 189.00, "monthly": 225.00 }
+        ]
+      },
+      "pro": {
+        "label": "Pro",
+        "tiers": [
+          { "credits": 10000, "annual": 21.00, "monthly": 28.00 },
+          { "credits": 40000, "annual": 53.00, "monthly": 62.00 },
+          { "credits": 150000, "annual": 175.00, "monthly": 210.00 },
+          { "credits": 400000, "annual": 395.00, "monthly": 470.00 },
+          { "credits": 800000, "annual": 680.00, "monthly": 810.00 }
+        ]
+      },
+      "team": {
+        "label": "Teams",
+        "tiers": [
+          { "credits": 10000, "annual": 38.00, "monthly": 51.00 },
+          { "credits": 40000, "annual": 99.00, "monthly": 116.00 },
+          { "credits": 150000, "annual": 325.00, "monthly": 395.00 },
+          { "credits": 400000, "annual": 690.00, "monthly": 830.00 },
+          { "credits": 800000, "annual": 1250.00, "monthly": 1490.00 }
+        ]
+      }
+    }
+  },
+  "n8nCloud": {
+    "name": "n8n Cloud",
+    "unit": "Executions",
+    "billingNote": "1 full workflow run = 1 execution, regardless of whether it has 3 nodes or 50 nodes. Unlimited users & workflows.",
+    "tiers": [
+      { "label": "Starter", "executions": 2500, "annualEur": 20, "monthlyEur": 24 },
+      { "label": "Pro (10k)", "executions": 10000, "annualEur": 50, "monthlyEur": 60 },
+      { "label": "Pro (50k)", "executions": 50000, "annualEur": 145, "monthlyEur": 175 }
+    ]
+  },
+  "n8nSelfHosted": {
+    "name": "n8n Self-Hosted (VPS)",
+    "unit": "Unlimited*",
+    "billingNote": "Free Community Edition software on your own 2 vCPU / 4 GB RAM VPS. Does not include enterprise SSO or Git staging.",
+    "tiers": [
+      { "maxRuns": 20000, "label": "Entry VPS (2 vCPU / 4GB)", "monthlyUsd": 6.00 },
+      { "maxRuns": 100000, "label": "Mid VPS (4 vCPU / 8GB + Redis)", "monthlyUsd": 14.00 },
+      { "maxRuns": 1000000, "label": "Queue-Mode Cluster (Worker + DB)", "monthlyUsd": 36.00 }
+    ]
+  }
+}

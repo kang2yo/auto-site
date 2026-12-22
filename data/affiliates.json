@@ -1,0 +1,64 @@
+{
+  "_comment": "Replace url fields with your approved affiliate/checkout links. The build script automatically injects rel='sponsored noopener noreferrer' whenever isAffiliate is true.",
+  "siteUrl": "https://auto-site.pages.dev",
+  "siteName": "StackLedger",
+  "tagline": "Workflow Automation Cost Calculators, Benchmarks & Migration Playbooks",
+  "contactEmail": "",
+  "links": {
+    "make": {
+      "label": "Try Make.com Free (1,000 credits/mo)",
+      "url": "https://www.make.com/en/register",
+      "isAffiliate": false,
+      "program": "Make Affiliate Program — 35% recurring for 12 months (self-serve signup)",
+      "signupUrl": "https://www.make.com/en/partners/affiliates"
+    },
+    "n8nCloud": {
+      "label": "Start n8n Cloud Trial",
+      "url": "https://n8n.io/cloud/",
+      "isAffiliate": false,
+      "program": "n8n Affiliate Program (PartnerStack) — 30% recurring for 12 months",
+      "signupUrl": "https://n8n.io/affiliates/"
+    },
+    "hostingerVps": {
+      "label": "Deploy n8n on Hostinger VPS",
+      "url": "https://www.hostinger.com/vps/n8n-hosting",
+      "isAffiliate": false,
+      "program": "Hostinger Affiliate — up to 40% commission on VPS sales",
+      "signupUrl": "https://www.hostinger.com/affiliates"
+    },
+    "railway": {
+      "label": "1-Click n8n on Railway",
+      "url": "https://railway.com/template/n8n",
+      "isAffiliate": false,
+      "program": "Railway Affiliate — 15% recurring for 12 months",
+      "signupUrl": "https://railway.com/affiliate"
+    },
+    "digitalOcean": {
+      "label": "Host n8n on DigitalOcean",
+      "url": "https://www.digitalocean.com/products/droplets",
+      "isAffiliate": false,
+      "program": "DigitalOcean Affiliate — 10% recurring for 12 months",
+      "signupUrl": "https://www.digitalocean.com/partners/affiliates"
+    },
+    "zapier": {
+      "label": "View Zapier Pricing",
+      "url": "https://zapier.com/pricing",
+      "isAffiliate": false,
+      "program": "No open public affiliate program (keep for objective reference)"
+    },
+    "migrationKitProduct": {
+      "label": "Get the Complete Migration Kit ($19)",
+      "url": "/templates/#migration-kit",
+      "isExternal": false,
+      "isAffiliate": false,
+      "program": "Upload ZIP bundle to Gumroad or Lemon Squeezy and paste checkout URL here"
+    },
+    "supportTip": {
+      "label": "Support Independent Benchmarks",
+      "url": "/methodology/",
+      "isExternal": false,
+      "isAffiliate": false,
+      "program": "Optional Buy Me a Coffee or Ko-fi link"
+    }
+  }
+}

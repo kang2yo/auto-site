@@ -1,0 +1,23 @@
+[
+  {
+    "id": "n8n-global-error-alert",
+    "title": "n8n Global Error Alerter (Webhook -> Slack / Discord / Email)",
+    "badge": "Free JSON Blueprint",
+    "description": "Attach this workflow as your global Error Workflow in n8n Settings. Whenever any production automation fails, it formats the workflow name, failed node, error message, and direct execution URL.",
+    "code": "{\n  \"name\": \"StackLedger - Global Error Alert\",\n  \"nodes\": [\n    {\n      \"parameters\": {},\n      \"id\": \"err-trigger-1\",\n      \"name\": \"Error Trigger\",\n      \"type\": \"n8n-nodes-base.errorTrigger\",\n      \"typeVersion\": 1,\n      \"position\": [240, 300]\n    },\n    {\n      \"parameters\": {\n        \"method\": \"POST\",\n        \"url\": \"={{ $env.ALERT_WEBHOOK_URL }}\",\n        \"sendBody\": true,\n        \"specifyBody\": \"json\",\n        \"jsonBody\": \"={\\n  \\\"text\\\": \\\"[n8n Alert] Workflow Failed: \\\" + $json.workflow.name + \\\"\\\\nNode: \\\" + $json.execution.lastNodeExecuted + \\\"\\\\nError: \\\" + $json.execution.error.message + \\\"\\\\nRun URL: \\\" + $json.execution.url\\n}\"\n      },\n      \"id\": \"http-alert-1\",\n      \"name\": \"Send Alert Webhook\",\n      \"type\": \"n8n-nodes-base.httpRequest\",\n      \"typeVersion\": 4.2,\n      \"position\": [520, 300]\n    }\n  ],\n  \"connections\": {\n    \"Error Trigger\": {\n      \"main\": [[{ \"node\": \"Send Alert Webhook\", \"type\": \"main\", \"index\": 0 }]]\n    }\n  }\n}"
+  },
+  {
+    "id": "zapier-audit-csv",
+    "title": "Zapier-to-n8n Migration Audit Sheet (CSV Template)",
+    "badge": "Free CSV Template",
+    "description": "Copy and paste directly into Google Sheets or Excel. Sort by Monthly Tasks descending to find the 20% of Zaps creating 80% of your invoice.",
+    "code": "Workflow_Name,Current_Platform,Trigger_Type,Monthly_Runs,Action_Steps,Monthly_Tasks_Or_Credits,Target_Platform,Est_Rebuild_Hours,Migration_Priority,Owner,Shadow_Run_Done,Cutover_Date\nLead Intake -> HubSpot + Slack,Zapier,Webhook,2400,6,14400,n8n Cloud,1.5,P0 - Migrate First,,No,\nStripe Invoice -> Xero + Email,Zapier,Webhook,900,5,4500,Make.com Core,1.0,P1 - Week 2,,No,\nWeekly KPI Digest,Zapier,Schedule,4,3,12,Keep / Low Impact,0.5,P3 - Last,,No,"
+  },
+  {
+    "id": "docker-compose-n8n-prod",
+    "title": "Production n8n + PostgreSQL Docker Compose (With Auto Log Pruning)",
+    "badge": "Free Docker Config",
+    "description": "Avoid SQLite locks and full-disk crashes on $6/month VPS instances. Includes automatic 7-day execution pruning and healthcheck readiness.",
+    "code": "services:\n  postgres:\n    image: postgres:16-alpine\n    restart: always\n    environment:\n      POSTGRES_USER: n8n\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n      POSTGRES_DB: n8n\n    volumes:\n      - pg_data:/var/lib/postgresql/data\n\n  n8n:\n    image: docker.n8n.io/n8nio/n8n:latest\n    restart: always\n    depends_on:\n      - postgres\n    ports:\n      - \"127.0.0.1:5678:5678\"\n    environment:\n      DB_TYPE: postgresdb\n      DB_POSTGRESDB_HOST: postgres\n      DB_POSTGRESDB_DATABASE: n8n\n      DB_POSTGRESDB_USER: n8n\n      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}\n      N8N_HOST: ${N8N_HOST}\n      WEBHOOK_URL: https://${N8N_HOST}/\n      GENERIC_TIMEZONE: UTC\n      EXECUTIONS_DATA_PRUNE: \"true\"\n      EXECUTIONS_DATA_MAX_AGE: \"168\"\n    volumes:\n      - n8n_data:/home/node/.n8n\n\nvolumes:\n  pg_data:\n  n8n_data:"
+  }
+]

@@ -1,0 +1,850 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const DIST = path.join(ROOT, "dist");
+
+const pricing = JSON.parse(fs.readFileSync(path.join(ROOT, "data/pricing.json"), "utf8"));
+const affiliates = JSON.parse(fs.readFileSync(path.join(ROOT, "data/affiliates.json"), "utf8"));
+const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "content/guides.json"), "utf8"));
+const templates = JSON.parse(fs.readFileSync(path.join(ROOT, "content/templates.json"), "utf8"));
+
+const SITE_URL = affiliates.siteUrl.replace(/\/$/, "");
+const SITE_NAME = affiliates.siteName;
+const VERIFIED_DATE = pricing.lastVerified;
+
+const allRoutes = [];
+
+function escHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function writePage(routePath, html) {
+  const clean = routePath === "/" ? "" : routePath.replace(/^\/|\/$/g, "");
+  const outDir = clean ? path.join(DIST, clean) : DIST;
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+  allRoutes.push(routePath === "/" ? "/" : `/${clean}/`);
+}
+
+function renderLinkButton(key, styleClass = "btn btn-primary") {
+  const item = affiliates.links[key];
+  if (!item) return "";
+  const isExt = item.isExternal !== false && /^https?:\/\//.test(item.url);
+  const rel = isExt ? (item.isAffiliate ? ' rel="sponsored noopener noreferrer"' : ' rel="noopener noreferrer"') : "";
+  const target = isExt ? ' target="_blank"' : "";
+  return `<a href="${escHtml(item.url)}" class="${styleClass}"${target}${rel}>${escHtml(item.label)} &rarr;</a>`;
+}
+
+function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonLd = [], includeCalcData = false }) {
+  const canonical = `${SITE_URL}${routePath === "/" ? "/" : routePath}`;
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const schemas = jsonLd.map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`).join("\n  ");
+
+  const calcBootstrap = includeCalcData
+    ? `<script>
+  window.STACKLEDGER_PRICING = ${JSON.stringify(pricing)};
+  window.STACKLEDGER_LINKS = ${JSON.stringify(affiliates.links)};
+  </script>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escHtml(fullTitle)}</title>
+  <meta name="description" content="${escHtml(description)}">
+  <link rel="canonical" href="${escHtml(canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escHtml(fullTitle)}">
+  <meta property="og:description" content="${escHtml(description)}">
+  <meta property="og:url" content="${escHtml(canonical)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/main.css">
+  ${schemas}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">SL</span>
+        <span>${escHtml(SITE_NAME)}</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/calculators/zapier-vs-make-vs-n8n/" class="${activeNav === "cost" ? "active" : ""}">Cost Calculator</a>
+        <a href="/calculators/polling-credit-estimator/" class="${activeNav === "polling" ? "active" : ""}">Polling Audit</a>
+        <a href="/calculators/migration-roi/" class="${activeNav === "roi" ? "active" : ""}">Migration ROI</a>
+        <a href="/guides/" class="${activeNav === "guides" ? "active" : ""}">Guides</a>
+        <a href="/templates/" class="${activeNav === "templates" ? "active" : ""}">Templates</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    ${bodyHtml}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-title">${escHtml(SITE_NAME)}</div>
+        <p style="margin:0 0 8px;">Independent cost calculators, pricing benchmarks, and migration playbooks for workflow automation teams.</p>
+        <p style="margin:0;font-family:var(--font-mono);font-size:0.78rem;">Pricing data verified: ${escHtml(VERIFIED_DATE)}</p>
+      </div>
+      <div>
+        <div class="footer-title">Calculators</div>
+        <ul class="footer-list">
+          <li><a href="/calculators/zapier-vs-make-vs-n8n/">Zapier vs Make vs n8n</a></li>
+          <li><a href="/calculators/polling-credit-estimator/">Polling Credit Estimator</a></li>
+          <li><a href="/calculators/migration-roi/">Migration ROI Calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Playbooks</div>
+        <ul class="footer-list">
+          ${guides.map((g) => `<li><a href="/guides/${escHtml(g.slug)}/">${escHtml(g.category)}</a></li>`).join("\n          ")}
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Trust &amp; Info</div>
+        <ul class="footer-list">
+          <li><a href="/templates/">Free Templates</a></li>
+          <li><a href="/methodology/">Methodology</a></li>
+          <li><a href="/disclosure/">Affiliate Disclosure</a></li>
+          <li><a href="/about/">About</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  ${calcBootstrap}
+  <script src="/assets/calculators.js" defer></script>
+</body>
+</html>`;
+}
+
+function mainCalculatorBlock() {
+  return `
+  <section id="main-cost-calculator" class="card" aria-label="Workflow Automation Cost Calculator">
+    <div class="calc-layout">
+      <div>
+        <div class="control-group">
+          <div class="control-label">
+            <label for="calc-runs">Monthly Workflow Runs</label>
+            <span class="control-value" id="val-runs">5,000 / mo</span>
+          </div>
+          <input type="range" id="calc-runs" min="500" max="50000" step="500" value="5000">
+          <div class="control-hint">How many times your workflows trigger and run from start to finish each month.</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="calc-steps">Action Steps per Run</label>
+            <span class="control-value" id="val-steps">6 actions</span>
+          </div>
+          <input type="range" id="calc-steps" min="2" max="25" step="1" value="6">
+          <div class="control-hint">Paid action steps (CRM update, Sheet row, Slack, AI call). Filters/Formatters excluded for Zapier.</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="calc-polling">Empty Polling Checks / mo</label>
+            <span class="control-value" id="val-polling">2,000 polls</span>
+          </div>
+          <input type="range" id="calc-polling" min="0" max="40000" step="1000" value="2000">
+          <div class="control-hint">Make.com charges 1 credit per empty poll. Set to 0 if all triggers use instant webhooks.</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Billing Cycle</span></div>
+          <div class="segmented">
+            <button type="button" data-billing="annual" class="active">Annual (Discounted)</button>
+            <button type="button" data-billing="monthly">Month-to-Month</button>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label"><span>Workspace Tier</span></div>
+          <div class="segmented">
+            <button type="button" data-team="solo" class="active">Solo / Pro</button>
+            <button type="button" data-team="team">Team / Shared</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="calc-copy-link" class="btn btn-secondary btn-sm">Copy Shareable Scenario URL</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="savings-banner">
+          <div>
+            <div class="savings-title">Estimated Annual Savings vs Zapier</div>
+            <div class="savings-amount" id="savings-amount">$0 / year</div>
+            <div class="savings-sub" id="savings-sub">Adjust sliders to compare live 2026 tiers.</div>
+          </div>
+          <a href="/calculators/migration-roi/" class="btn btn-primary btn-sm">Calculate Migration ROI &rarr;</a>
+        </div>
+
+        <div class="grid-2" id="calc-cards"></div>
+
+        <div class="bar-chart">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:12px;">Monthly Cost Comparison (USD)</div>
+          <div id="calc-bars"></div>
+        </div>
+
+        <details style="margin-top:16px;">
+          <summary>Show Exact Billing Math &amp; Assumptions</summary>
+          <div id="calc-math" style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);"></div>
+          <p class="control-hint">All rates verified ${escHtml(VERIFIED_DATE)} from official pricing pages. <a href="/methodology/">Read full methodology &rarr;</a></p>
+        </details>
+
+        <p class="disclosure-note">Independent benchmark. Some outbound links may become partner links at no extra cost to you (<a href="/disclosure/">Disclosure</a>).</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function buildHomePage() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot-green"></span> Pricing Verified ${escHtml(VERIFIED_DATE)}</div>
+      <h1>Compare Real Workflow Automation Costs Before You Overpay</h1>
+      <p class="lead">Zapier charges per task, Make.com charges per credit (including empty polls), and n8n charges per full execution. Model your exact workload in seconds using verified 2026 tier tables.</p>
+      ${mainCalculatorBlock()}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 style="margin-top:0;">Specialized Diagnostic Calculators</h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-amber">Credit Leak Audit</span>
+          <h3><a href="/calculators/polling-credit-estimator/" style="color:var(--text);">Polling vs Webhook Credit Estimator</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Find out how many Make.com credits your 1-minute or 5-minute scheduled triggers burn on empty checks every month.</p>
+          <a href="/calculators/polling-credit-estimator/" class="btn btn-secondary btn-sm">Open Estimator &rarr;</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-green">Business Case</span>
+          <h3><a href="/calculators/migration-roi/" style="color:var(--text);">Migration ROI &amp; Break-Even Calculator</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Compare rebuild engineering hours against monthly invoice savings to see exact payback months before migrating off Zapier.</p>
+          <a href="/calculators/migration-roi/" class="btn btn-secondary btn-sm">Open ROI Tool &rarr;</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-slate">Copy &amp; Deploy</span>
+          <h3><a href="/templates/" style="color:var(--text);">Free n8n &amp; Migration Templates</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Copy production-ready n8n Global Error Alerter JSON, Docker Compose with auto log-pruning, and a Zapier Audit CSV sheet.</p>
+          <a href="/templates/" class="btn btn-secondary btn-sm">Browse Templates &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2>Deep Pricing Benchmarks &amp; Migration Playbooks</h2>
+      <div class="grid-2">
+        ${guides.map((g) => `
+        <article class="card">
+          <span class="badge badge-slate">${escHtml(g.category)}</span>
+          <h3><a href="/guides/${escHtml(g.slug)}/" style="color:var(--text);">${escHtml(g.title)}</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">${escHtml(g.summary)}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;color:var(--text-light);">
+            <span>${escHtml(g.readTime)}</span>
+            <a href="/guides/${escHtml(g.slug)}/" style="font-weight:600;">Read guide &rarr;</a>
+          </div>
+        </article>`).join("")}
+      </div>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: `${SITE_NAME} — Zapier vs Make.com vs n8n Cost Calculator & Benchmarks`,
+    description: "Interactive 2026 workflow automation cost calculator comparing Zapier tasks, Make.com credits, n8n Cloud executions, and self-hosted VPS costs.",
+    routePath: "/",
+    activeNav: "cost",
+    bodyHtml,
+    includeCalcData: true,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE_NAME,
+        "url": `${SITE_URL}/`,
+        "description": affiliates.tagline
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Zapier vs Make.com vs n8n Cost Calculator",
+        "url": `${SITE_URL}/calculators/zapier-vs-make-vs-n8n/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  });
+
+  writePage("/", html);
+}
+
+function buildMainCalculatorPage() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / Zapier vs Make vs n8n</div>
+      <h1>Zapier vs Make.com vs n8n Cost Calculator (2026)</h1>
+      <p class="lead">Model your monthly automation invoice across Zapier Tasks, Make.com Credits, n8n Cloud Executions, and self-hosted n8n VPS tiers—including empty polling checks and annual vs monthly billing.</p>
+      ${mainCalculatorBlock()}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2>How Each Platform Counts Usage</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Billing Unit</th>
+              <th>What Counts</th>
+              <th>Entry Paid Tier (Annual)</th>
+              <th>Best Fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Zapier</strong></td>
+              <td class="num">Tasks</td>
+              <td>Each successful action step (Triggers &amp; Filters = 0)</td>
+              <td class="num">$19.99/mo (750 tasks)</td>
+              <td>Low-volume non-technical teams</td>
+            </tr>
+            <tr>
+              <td><strong>Make.com</strong></td>
+              <td class="num">Credits</td>
+              <td>Each executed module + empty polling checks</td>
+              <td class="num">~$12/mo (10,000 credits)</td>
+              <td>Visual mid-volume workflows</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Cloud</strong></td>
+              <td class="num">Executions</td>
+              <td>1 full workflow run regardless of node count</td>
+              <td class="num">€20/mo (2,500 executions)</td>
+              <td>Complex 8+ step or AI workflows</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Self-Hosted</strong></td>
+              <td class="num">VPS Infra</td>
+              <td>Unlimited executions on your own server</td>
+              <td class="num">~$6/mo (2 vCPU / 4 GB VPS)</td>
+              <td>High volume + basic Docker comfort</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Next Steps After Running Your Numbers</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Check Your Hidden Polling Waste</h3>
+          <p style="color:var(--text-muted);">If your Make.com estimate looks higher than expected, scheduled polling triggers are usually the culprit.</p>
+          <a href="/calculators/polling-credit-estimator/" class="btn btn-secondary btn-sm">Run Polling Estimator &rarr;</a>
+        </div>
+        <div class="card">
+          <h3>Estimate Your Migration Payback</h3>
+          <p style="color:var(--text-muted);">See how many weeks it takes to recover engineering rebuild time when moving off Zapier.</p>
+          <a href="/calculators/migration-roi/" class="btn btn-secondary btn-sm">Run Migration ROI Calculator &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "Zapier vs Make.com vs n8n Cost Calculator (2026)",
+    description: "Free interactive calculator comparing 2026 monthly and annual pricing for Zapier, Make.com, n8n Cloud, and self-hosted n8n based on runs, steps, and polling checks.",
+    routePath: "/calculators/zapier-vs-make-vs-n8n/",
+    activeNav: "cost",
+    bodyHtml,
+    includeCalcData: true,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Zapier vs Make.com vs n8n Cost Calculator",
+        "url": `${SITE_URL}/calculators/zapier-vs-make-vs-n8n/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  });
+
+  writePage("/calculators/zapier-vs-make-vs-n8n/", html);
+}
+
+function buildPollingEstimatorPage() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / Polling Credit Estimator</div>
+      <h1>Polling vs Webhook Credit Burn Estimator</h1>
+      <p class="lead">Every empty scheduled check on Make.com consumes 1 credit. Calculate exactly how many credits—and dollars—your polling intervals waste each month.</p>
+
+      <div id="polling-estimator" class="card">
+        <div class="grid-2">
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="poll-scenarios">Active Polling Scenarios</label>
+              <input type="number" id="poll-scenarios" min="1" max="200" value="3">
+              <div class="control-hint">Number of workflows using scheduled polling triggers instead of instant webhooks.</div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="poll-interval">Polling Interval (Minutes)</label>
+              <select id="poll-interval">
+                <option value="1">Every 1 minute (43,200 checks/mo each)</option>
+                <option value="5" selected>Every 5 minutes (8,640 checks/mo each)</option>
+                <option value="15">Every 15 minutes (2,880 checks/mo each)</option>
+                <option value="30">Every 30 minutes (1,440 checks/mo each)</option>
+                <option value="60">Every 60 minutes (720 checks/mo each)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="poll-events">Actual Useful Events per Day (Total)</label>
+              <input type="number" id="poll-events" min="0" max="100000" value="40">
+              <div class="control-hint">How many real new records/orders/leads arrive per day across these scenarios.</div>
+            </div>
+            <div class="control-group" style="margin-bottom:0;">
+              <label class="control-label" for="poll-rate">Effective Cost per 10,000 Credits (USD)</label>
+              <input type="number" id="poll-rate" min="1" max="200" value="12">
+              <div class="control-hint">Make Core Annual is ~$12 / 10k credits; Pro Annual is ~$21 / 10k.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div class="savings-banner" style="margin-bottom:0;background:var(--amber-bg);border-color:var(--amber-border);">
+              <div>
+                <div class="savings-title" style="color:var(--amber);">Estimated Waste from Empty Polls</div>
+                <div class="savings-amount" id="out-waste-usd" style="color:#78350f;">$0 / mo</div>
+                <div class="savings-sub" style="color:#92400e;">Annualized waste: <strong id="out-waste-yr">$0 / yr</strong></div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="platform-card">
+                <div class="control-hint" style="margin:0;">Total Monthly Polls</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="out-total-checks">0</div>
+              </div>
+              <div class="platform-card">
+                <div class="control-hint" style="margin:0;">Empty Wasted Polls</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="out-wasted-polls">0</div>
+              </div>
+              <div class="platform-card">
+                <div class="control-hint" style="margin:0;">Waste Share</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="out-waste-pct">0%</div>
+              </div>
+            </div>
+
+            <div class="callout" style="margin:0;">
+              <strong>Fix in 5 minutes:</strong> Switch supported apps to instant Webhooks, or restrict polling windows to business hours. Read our full guide: <a href="/guides/cut-make-credit-usage-by-70-percent/">How to Cut Make.com Credit Usage by 50–70% &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "Polling vs Webhook Credit Burn Estimator (Make.com)",
+    description: "Calculate how many Make.com credits and dollars are wasted by 1-minute or 5-minute scheduled polling triggers vs instant webhooks.",
+    routePath: "/calculators/polling-credit-estimator/",
+    activeNav: "polling",
+    bodyHtml,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Polling vs Webhook Credit Burn Estimator",
+        "url": `${SITE_URL}/calculators/polling-credit-estimator/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  });
+
+  writePage("/calculators/polling-credit-estimator/", html);
+}
+
+function buildMigrationRoiPage() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / Migration ROI</div>
+      <h1>Automation Migration ROI &amp; Break-Even Calculator</h1>
+      <p class="lead">Before moving workflows off Zapier to Make.com or n8n, calculate whether the engineering rebuild hours actually pay back within 90 days.</p>
+
+      <div id="migration-roi-calc" class="card">
+        <div class="grid-2">
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="roi-current">Current Monthly Automation Bill (USD)</label>
+              <input type="number" id="roi-current" min="0" max="50000" value="289">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="roi-new">Projected New Platform Bill (USD)</label>
+              <input type="number" id="roi-new" min="0" max="50000" value="54">
+              <div class="control-hint">Use our <a href="/calculators/zapier-vs-make-vs-n8n/">Cost Calculator</a> to get this number.</div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="roi-workflows">High-Volume Workflows to Migrate</label>
+              <input type="number" id="roi-workflows" min="1" max="500" value="6">
+              <div class="control-hint">Tip: Migrate only the top 20% of workflows causing 80% of your spend first.</div>
+            </div>
+            <div class="grid-2">
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="roi-hours">Rebuild Hours / Workflow</label>
+                <input type="number" id="roi-hours" min="0.25" max="40" step="0.25" value="1.5">
+              </div>
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="roi-rate">Hourly Rate (USD)</label>
+                <input type="number" id="roi-rate" min="0" max="500" value="60">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div class="savings-banner" style="margin-bottom:0;">
+              <div>
+                <div class="savings-title">Break-Even Payback Period</div>
+                <div class="savings-amount" id="roi-out-breakeven">0 months</div>
+                <div class="savings-sub">Net Year-1 Benefit (after rebuild labor): <strong id="roi-out-year1">$0</strong></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="platform-card">
+                <div class="control-hint" style="margin:0;">Monthly Invoice Savings</div>
+                <div class="price-figure" style="font-size:1.35rem;" id="roi-out-monthly">$0 / mo</div>
+              </div>
+              <div class="platform-card">
+                <div class="control-hint" style="margin:0;">One-Time Rebuild Cost</div>
+                <div class="price-figure" style="font-size:1.35rem;" id="roi-out-cost">$0</div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:0;">
+              ${renderLinkButton("n8nCloud", "btn btn-green btn-sm")}
+              ${renderLinkButton("make", "btn btn-secondary btn-sm")}
+              <a href="/guides/migrating-from-zapier-to-n8n-checklist/" class="btn btn-secondary btn-sm">Migration Checklist &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "Automation Migration ROI & Break-Even Calculator",
+    description: "Calculate payback period and Year-1 net ROI when migrating workflows from Zapier to Make.com or n8n, factoring in engineering rebuild hours.",
+    routePath: "/calculators/migration-roi/",
+    activeNav: "roi",
+    bodyHtml,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Automation Migration ROI & Break-Even Calculator",
+        "url": `${SITE_URL}/calculators/migration-roi/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  });
+
+  writePage("/calculators/migration-roi/", html);
+}
+
+function buildGuidesIndex() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Guides</div>
+      <h1>Workflow Automation Pricing Benchmarks &amp; Guides</h1>
+      <p class="lead">Field-tested breakdowns of billing models, self-hosting infrastructure math, credit optimization, and zero-downtime migrations.</p>
+      <div class="grid-2">
+        ${guides.map((g) => `
+        <article class="card">
+          <span class="badge badge-slate">${escHtml(g.category)}</span>
+          <h2 style="margin-top:12px;font-size:1.25rem;"><a href="/guides/${escHtml(g.slug)}/" style="color:var(--text);">${escHtml(g.title)}</a></h2>
+          <p style="color:var(--text-muted);">${escHtml(g.summary)}</p>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-light);">
+            <span>Updated ${escHtml(g.updated)} &middot; ${escHtml(g.readTime)}</span>
+            <a href="/guides/${escHtml(g.slug)}/" style="font-weight:600;">Read &rarr;</a>
+          </div>
+        </article>`).join("")}
+      </div>
+    </div>
+  </section>`;
+
+  writePage("/guides/", layout({
+    title: "Workflow Automation Pricing Guides & Playbooks",
+    description: "In-depth 2026 benchmarks on Zapier, Make.com, and n8n pricing, self-hosting VPS math, and zero-downtime migrations.",
+    routePath: "/guides/",
+    activeNav: "guides",
+    bodyHtml
+  }));
+}
+
+function buildGuidePages() {
+  for (const g of guides) {
+    const sectionsHtml = g.sections.map((s) => {
+      const paras = (s.paragraphs || []).map((p) => `<p>${p}</p>`).join("");
+      const bullets = s.bullets ? `<ul>${s.bullets.map((b) => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul>` : "";
+      const table = s.table
+        ? `<div class="table-wrap"><table><thead><tr>${s.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map((r) => `<tr>${r.map((cell, idx) => `<td class="${idx > 0 ? "num" : ""}">${escHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+        : "";
+      return `<section><h2>${escHtml(s.heading)}</h2>${paras}${bullets}${table}</section>`;
+    }).join("");
+
+    const faqHtml = g.faqs && g.faqs.length
+      ? `<section><h2>Frequently Asked Questions</h2>${g.faqs.map((f) => `<details><summary>${escHtml(f.q)}</summary><p style="margin:10px 0 0;color:var(--text-muted);">${escHtml(f.a)}</p></details>`).join("")}</section>`
+      : "";
+
+    const ctaButtons = (g.ctaLinks || []).map((k, idx) => renderLinkButton(k, idx === 0 ? "btn btn-green" : "btn btn-secondary")).join("");
+
+    const bodyHtml = `
+    <article class="hero">
+      <div class="container-narrow">
+        <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / ${escHtml(g.category)}</div>
+        <span class="badge badge-slate">${escHtml(g.category)}</span>
+        <h1 style="margin-top:10px;">${escHtml(g.title)}</h1>
+        <div class="article-meta">
+          <span>Updated: ${escHtml(g.updated)}</span>
+          <span>${escHtml(g.readTime)}</span>
+          <span>Pricing verified: ${escHtml(VERIFIED_DATE)}</span>
+        </div>
+        <div class="callout">
+          <strong>TL;DR:</strong> ${escHtml(g.summary)}
+          <div style="margin-top:10px;"><a href="/calculators/zapier-vs-make-vs-n8n/" style="font-weight:700;">Run your exact numbers in the Cost Calculator &rarr;</a></div>
+        </div>
+
+        ${sectionsHtml}
+
+        <div class="card" style="margin:32px 0;">
+          <h3 style="margin-top:0;">Compare Plans &amp; Start Saving</h3>
+          <p style="color:var(--text-muted);margin-top:0;">Explore the platforms benchmarked in this guide or grab our free starter templates.</p>
+          <div class="btn-row">${ctaButtons}</div>
+          <p class="disclosure-note">Editorial independence guaranteed. See our <a href="/methodology/">Methodology</a> and <a href="/disclosure/">Disclosure</a>.</p>
+        </div>
+
+        ${faqHtml}
+      </div>
+    </article>`;
+
+    const jsonLd = [
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": g.title,
+        "description": g.metaDescription,
+        "datePublished": g.published,
+        "dateModified": g.updated,
+        "publisher": { "@type": "Organization", "name": SITE_NAME }
+      }
+    ];
+    if (g.faqs && g.faqs.length) {
+      jsonLd.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": g.faqs.map((f) => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": { "@type": "Answer", "text": f.a }
+        }))
+      });
+    }
+
+    writePage(`/guides/${g.slug}/`, layout({
+      title: g.title,
+      description: g.metaDescription,
+      routePath: `/guides/${g.slug}/`,
+      activeNav: "guides",
+      bodyHtml,
+      jsonLd
+    }));
+  }
+}
+
+function buildTemplatesPage() {
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Templates</div>
+      <h1>Free Automation Blueprints &amp; Migration Templates</h1>
+      <p class="lead">Production-tested JSON workflows, Docker Compose configs, and audit spreadsheets you can copy and deploy immediately—no email gate required.</p>
+
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        ${templates.map((t) => `
+        <section class="card" id="${escHtml(t.id)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-green">${escHtml(t.badge)}</span>
+              <h2 style="margin:8px 0 6px;font-size:1.25rem;">${escHtml(t.title)}</h2>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-copy-target="code-${escHtml(t.id)}">Copy Template</button>
+          </div>
+          <p style="color:var(--text-muted);margin-top:0;">${escHtml(t.description)}</p>
+          <pre><code id="code-${escHtml(t.id)}">${escHtml(t.code)}</code></pre>
+        </section>`).join("")}
+
+        <section class="card" id="migration-kit" style="border-color:var(--accent);">
+          <span class="badge badge-amber">Toolkit Bundle</span>
+          <h2 style="margin-top:8px;">Complete Zapier-to-n8n Migration Kit</h2>
+          <p style="color:var(--text-muted);">Need an expanded bundle with 15+ error-handled webhook blueprints, CRM deduplication patterns, PostgreSQL backup scripts, and a stakeholder ROI spreadsheet?</p>
+          <div class="btn-row">
+            ${renderLinkButton("n8nCloud", "btn btn-green")}
+            ${renderLinkButton("hostingerVps", "btn btn-secondary")}
+            <a href="/calculators/migration-roi/" class="btn btn-secondary">Calculate Migration ROI &rarr;</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>`;
+
+  writePage("/templates/", layout({
+    title: "Free n8n JSON Templates, Docker Config & Zapier Audit CSV",
+    description: "Copy-paste n8n global error alerter JSON, production PostgreSQL Docker Compose, and Zapier-to-n8n migration audit CSV templates.",
+    routePath: "/templates/",
+    activeNav: "templates",
+    bodyHtml
+  }));
+}
+
+function buildTrustPages() {
+  writePage("/methodology/", layout({
+    title: "Pricing Methodology & Data Sources",
+    description: "How StackLedger calculates Zapier tasks, Make.com credits, n8n Cloud executions, and self-hosted VPS costs.",
+    routePath: "/methodology/",
+    bodyHtml: `
+    <section class="hero">
+      <div class="container-narrow">
+        <div class="breadcrumb"><a href="/">Home</a> / Methodology</div>
+        <h1>Pricing Methodology &amp; Verification</h1>
+        <p class="lead">Every calculator on ${escHtml(SITE_NAME)} uses published tier tables verified directly against vendor pricing pages. Last full audit: <strong>${escHtml(VERIFIED_DATE)}</strong>.</p>
+        <div class="card">
+          <h2 style="margin-top:0;">Core Calculation Formulas</h2>
+          <ul>
+            <li><strong>Zapier Tasks:</strong> <code>Runs &times; Action Steps</code>. Triggers, Filters, Paths, Formatters, and Delays are calculated at 0 tasks per Zapier's billing documentation.</li>
+            <li><strong>Make.com Credits:</strong> <code>Runs &times; (Action Steps + 1 Trigger) + Empty Polling Checks</code>. Reflects Make's credit-based pricing (formerly operations).</li>
+            <li><strong>n8n Cloud Executions:</strong> <code>Runs &times; 1</code>. Multi-node workflows count as 1 execution per complete run. EUR pricing is converted at <strong>${pricing.eurToUsd} USD/EUR</strong>.</li>
+            <li><strong>n8n Self-Hosted VPS:</strong> Flat infrastructure estimate for a 2 vCPU / 4 GB RAM VPS ($6/mo) scaling to 4 vCPU / 8 GB ($14/mo) and queue-mode clusters ($36/mo). Does not include engineering maintenance hours (use our <a href="/calculators/migration-roi/">Migration ROI Calculator</a> to factor in labor).</li>
+          </ul>
+          <h2>Official Sources Audited</h2>
+          <ul>
+            <li><a href="${escHtml(pricing.sources.zapier)}" target="_blank" rel="noopener noreferrer">Zapier Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.make)}" target="_blank" rel="noopener noreferrer">Make.com Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.n8n)}" target="_blank" rel="noopener noreferrer">n8n Official Pricing</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>`
+  }));
+
+  writePage("/disclosure/", layout({
+    title: "Affiliate & Editorial Disclosure",
+    description: "StackLedger editorial independence policy and FTC affiliate link disclosure.",
+    routePath: "/disclosure/",
+    bodyHtml: `
+    <section class="hero">
+      <div class="container-narrow">
+        <div class="breadcrumb"><a href="/">Home</a> / Disclosure</div>
+        <h1>Affiliate &amp; Editorial Disclosure</h1>
+        <div class="card">
+          <p>${escHtml(SITE_NAME)} is an independent resource providing free workflow automation calculators, pricing benchmarks, and migration templates.</p>
+          <p>To keep our calculators free without intrusive pop-ups, some outbound links to software and cloud infrastructure providers (such as Make.com, n8n Cloud, Hostinger, Railway, or DigitalOcean) may be affiliate links. If you click an affiliate link and subscribe to a paid plan, we may earn a commission at <strong>zero additional cost to you</strong>.</p>
+          <p><strong>Editorial Independence:</strong> Calculator formulas, tier tables, and recommendations are strictly mathematical and driven by official vendor pricing. Platforms without public affiliate programs (such as Zapier) are modeled with identical rigor and recommended whenever they are the right fit for a team's workload.</p>
+        </div>
+      </div>
+    </section>`
+  }));
+
+  writePage("/about/", layout({
+    title: `About ${SITE_NAME}`,
+    description: "About StackLedger — transparent pricing benchmarks and cost modeling tools for workflow automation teams.",
+    routePath: "/about/",
+    bodyHtml: `
+    <section class="hero">
+      <div class="container-narrow">
+        <div class="breadcrumb"><a href="/">Home</a> / About</div>
+        <h1>About ${escHtml(SITE_NAME)}</h1>
+        <div class="card">
+          <p>Comparing workflow automation platforms is unnecessarily confusing because every vendor uses a different billing meter—Tasks, Credits, Executions, or raw server RAM.</p>
+          <p>${escHtml(SITE_NAME)} exists to turn vague marketing tiers into transparent, verifiable math. We maintain interactive cost calculators, polling audits, migration ROI models, and copy-paste infrastructure templates so solo builders and operations teams can pick the right stack without getting hit by surprise overage bills.</p>
+          <div class="btn-row">
+            <a href="/calculators/zapier-vs-make-vs-n8n/" class="btn btn-primary">Try the Cost Calculator &rarr;</a>
+            <a href="/methodology/" class="btn btn-secondary">Read Our Methodology</a>
+          </div>
+        </div>
+      </div>
+    </section>`
+  }));
+}
+
+function buildSupportFiles() {
+  // Copy static assets
+  const assetsDir = path.join(DIST, "assets");
+  fs.mkdirSync(assetsDir, { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "src/styles/main.css"), path.join(assetsDir, "main.css"));
+  fs.copyFileSync(path.join(ROOT, "src/js/calculators.js"), path.join(assetsDir, "calculators.js"));
+
+  // Sitemap
+  const urls = allRoutes.map((r) => `  <url>\n    <loc>${SITE_URL}${r}</loc>\n    <lastmod>${VERIFIED_DATE}</lastmod>\n  </url>`).join("\n");
+  fs.writeFileSync(
+    path.join(DIST, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    "utf8"
+  );
+
+  // robots.txt
+  fs.writeFileSync(
+    path.join(DIST, "robots.txt"),
+    `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+    "utf8"
+  );
+
+  // Cloudflare Pages security & cache headers
+  fs.writeFileSync(
+    path.join(DIST, "_headers"),
+    `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/assets/*\n  Cache-Control: public, max-age=86400\n`,
+    "utf8"
+  );
+}
+
+// Clean & Build
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+
+buildHomePage();
+buildMainCalculatorPage();
+buildPollingEstimatorPage();
+buildMigrationRoiPage();
+buildGuidesIndex();
+buildGuidePages();
+buildTemplatesPage();
+buildTrustPages();
+buildSupportFiles();
+
+console.log(`Built ${allRoutes.length} pages into ${DIST}`);

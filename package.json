@@ -1,0 +1,11 @@
+{
+  "name": "stackledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workflow automation cost calculators, benchmarks, and migration playbooks.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check": "node scripts/build.mjs && node scripts/verify.mjs"
+  }
+}
