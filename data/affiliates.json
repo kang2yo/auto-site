@@ -7,9 +7,9 @@
   "links": {
     "make": {
       "label": "Try Make.com Free (1,000 credits/mo)",
-      "url": "https://www.make.com/en/register",
-      "isAffiliate": false,
-      "program": "Make Affiliate Program — 35% recurring for 12 months (self-serve signup)",
+      "url": "https://www.make.com/en/register?pc=stackledgerhq",
+      "isAffiliate": true,
+      "program": "Make Affiliate Program — 35% recurring for 12 months (ACTIVE: stackledgerhq)",
       "signupUrl": "https://www.make.com/en/partners/affiliates"
     },
     "n8nCloud": {
