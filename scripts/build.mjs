@@ -1,10 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
+
+function assetHash(relPath) {
+  const buf = fs.readFileSync(path.join(ROOT, relPath));
+  return crypto.createHash("sha256").update(buf).digest("hex").slice(0, 8);
+}
+
+const CSS_VER = assetHash("src/styles/main.css");
+const JS_VER = assetHash("src/js/calculators.js");
 
 const pricing = JSON.parse(fs.readFileSync(path.join(ROOT, "data/pricing.json"), "utf8"));
 const affiliates = JSON.parse(fs.readFileSync(path.join(ROOT, "data/affiliates.json"), "utf8"));
@@ -68,7 +77,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
   <meta property="og:description" content="${escHtml(description)}">
   <meta property="og:url" content="${escHtml(canonical)}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="stylesheet" href="/assets/main.css?v=${CSS_VER}">
   ${schemas}
 </head>
 <body>
@@ -128,7 +137,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
   </footer>
 
   ${calcBootstrap}
-  <script src="/assets/calculators.js" defer></script>
+  <script src="/assets/calculators.js?v=${JS_VER}" defer></script>
 </body>
 </html>`;
 }
