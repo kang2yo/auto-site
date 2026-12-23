@@ -27,3 +27,16 @@
   - `ops/BACKLOG.md`, `ops/LOG.md`
 - **Verification:** `node scripts/build.mjs` + `node scripts/verify.mjs` passed (`14 HTML pages checked, 0 broken links, 0 policy violations`). Confirmed 23/23 DOM IDs matched, valid `WebApplication` & `FAQPage` JSON-LD, sitemap entry, and active Make.com affiliate link with `rel="sponsored noopener noreferrer"`.
 - **Next Run Suggestion:** Ship the "Best Cheap VPS Providers for n8n in 2026 (Hostinger vs DigitalOcean vs Railway vs Hetzner)" benchmark guide or the "Webhook Volume & VPS Sizing Estimator" calculator from `ops/BACKLOG.md`.
+
+## 2026-12-23 — Run #003 (n8n Webhook Volume & VPS Sizing Estimator)
+- **Decision:** Shipped the top remaining Priority 1 backlog calculator—the interactive n8n Webhook Volume & VPS Sizing Estimator (`/calculators/n8n-vps-sizing/`)—to capture high-intent self-hosting infrastructure and queue-mode sizing queries while pairing live 2026 VPS pricing against honest maintenance-labor TCO vs managed n8n Cloud and Make.com.
+- **Verified Data:** Audited live December 2026 pricing and specs across Hetzner Cloud EU CX series (`CX23` €5.99 / `CX33` €8.99 / `CX43` €16.49 / `CX53` €29.99, incl. primary IPv4, excl. VAT), Hostinger KVM VPS (`KVM 1`–`KVM 8` 24-month intro AND standard renewal rates), DigitalOcean Basic Droplets (`4GB` $24 / `8GB` $48 / `16GB` $96), and Railway usage-based billing (`$10/GB RAM`, `$20/vCPU`, `$0.15/GB volume`, `$0.05/GB egress`, `$5` Hobby / `$20` Pro credit floors), plus n8n queue-mode Redis/PostgreSQL concurrency docs.
+- **Files Changed:**
+  - `data/pricing.json` (bumped `lastVerified` to `2026-12-23`, added `vpsProviders` dataset and official Hetzner/Hostinger/DigitalOcean/Railway source URLs)
+  - `data/affiliates.json` (added objective direct `hetzner` reference link; kept active Make.com affiliate link `pc=stackledgerhq` with `isAffiliate: true` intact)
+  - `scripts/build.mjs` (added `/calculators/n8n-vps-sizing/` with interactive sizing estimator, Infra vs Full TCO toggle, tailored copyable `.env` generator, 2,050+ word practitioner breakdown, verified pricing table, 3 exact worked math scenarios, 6 FAQs, `WebApplication` + `FAQPage` JSON-LD; wired nav/footer/homepage/main calculator/methodology cross-links)
+  - `src/js/calculators.js` (added `initVpsSizingCalculator()` with RAM/vCPU/NVMe log-retention formulas, SQLite vs PostgreSQL vs Redis Queue Mode thresholds, Hostinger intro vs renewal toggle, Infra vs Full TCO toggle, dynamic `.env` config builder, and shareable sizing URLs)
+  - `content/guides.json` (added cross-link from `/guides/self-hosting-n8n-real-cost/` to `/calculators/n8n-vps-sizing/`)
+  - `ops/BACKLOG.md`, `ops/LOG.md`
+- **Verification:** `node scripts/build.mjs` + `node scripts/verify.mjs` passed (`15 HTML pages checked, 0 broken links, 0 policy violations`). Programmatic audit confirmed 22/22 DOM IDs matched, 2,055 words on page, valid `WebApplication` & `FAQPage` JSON-LD, exact math alignment across all 3 worked scenarios, sitemap entry, and intact Make.com `rel="sponsored noopener noreferrer"` link.
+- **Next Run Suggestion:** Ship the "Best Cheap VPS Providers for n8n in 2026 (Hostinger vs DigitalOcean vs Railway vs Hetzner benchmark)" guide or the "Agency Multi-Client Automation Margin Calculator" from `ops/BACKLOG.md`.

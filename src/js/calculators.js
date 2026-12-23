@@ -763,6 +763,439 @@
   }
 
   /* ------------------------------------------------------------------
+   * 4B. n8n Webhook Volume & VPS Sizing Estimator
+   * ------------------------------------------------------------------ */
+  function initVpsSizingCalculator() {
+    const root = document.getElementById("vps-sizing-calculator");
+    if (!root || !window.STACKLEDGER_PRICING || !window.STACKLEDGER_PRICING.vpsProviders) return;
+
+    const P = window.STACKLEDGER_PRICING;
+    const L = window.STACKLEDGER_LINKS || {};
+    const V = P.vpsProviders;
+
+    const runsEl = document.getElementById("vps-runs");
+    const concEl = document.getElementById("vps-concurrency");
+    const payloadEl = document.getElementById("vps-payload");
+    const retentionEl = document.getElementById("vps-retention");
+    const maintHrsEl = document.getElementById("vps-maint-hours");
+    const hourlyRateEl = document.getElementById("vps-hourly-rate");
+    const archBtns = root.querySelectorAll("[data-arch-mode]");
+    const hostingerBtns = root.querySelectorAll("[data-hostinger-rate]");
+    const costViewBtns = root.querySelectorAll("[data-cost-view]");
+    const copyLinkBtn = document.getElementById("vps-copy-link");
+
+    const PAYLOAD_PROFILES = {
+      light:  { label: "Light JSON",     ramGb: 0.045, cpu: 0.08, logKb: 40,  avgSec: 1.5, workerConc: 10 },
+      medium: { label: "Medium CRM/AI",  ramGb: 0.110, cpu: 0.15, logKb: 180, avgSec: 4.0, workerConc: 10 },
+      heavy:  { label: "Heavy Binary",   ramGb: 0.260, cpu: 0.30, logKb: 950, avgSec: 9.0, workerConc: 5  }
+    };
+
+    const state = {
+      runs: 25000,
+      concurrency: 8,
+      payload: "medium",
+      retention: 7,
+      archMode: "auto",
+      hostingerRate: "renewal",
+      costView: "infra",
+      maintHours: 1.5,
+      hourlyRate: 75
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("runs")) state.runs = Math.min(500000, Math.max(1000, Number(params.get("runs")) || 25000));
+    if (params.has("conc")) state.concurrency = Math.min(60, Math.max(1, Number(params.get("conc")) || 8));
+    if (PAYLOAD_PROFILES[params.get("payload")]) state.payload = params.get("payload");
+    if ([3, 7, 14, 30, 90].includes(Number(params.get("ret")))) state.retention = Number(params.get("ret"));
+    if (params.get("arch") === "queue") state.archMode = "queue";
+    if (params.get("hrate") === "intro") state.hostingerRate = "intro";
+    if (params.get("view") === "tco") state.costView = "tco";
+    if (params.has("mhrs")) state.maintHours = Math.min(20, Math.max(0, Number(params.get("mhrs")) || 0));
+    if (params.has("rate")) state.hourlyRate = Math.min(300, Math.max(0, Number(params.get("rate")) || 0));
+
+    runsEl.value = state.runs;
+    concEl.value = state.concurrency;
+    payloadEl.value = state.payload;
+    retentionEl.value = String(state.retention);
+    maintHrsEl.value = state.maintHours;
+    hourlyRateEl.value = state.hourlyRate;
+
+    function syncButtons() {
+      archBtns.forEach((b) => b.classList.toggle("active", b.dataset.archMode === state.archMode));
+      hostingerBtns.forEach((b) => b.classList.toggle("active", b.dataset.hostingerRate === state.hostingerRate));
+      costViewBtns.forEach((b) => b.classList.toggle("active", b.dataset.costView === state.costView));
+    }
+
+    function pickStandard(val, steps) {
+      for (const s of steps) {
+        if (val <= s) return s;
+      }
+      return steps[steps.length - 1];
+    }
+
+    function matchVpsTier(tiers, reqVcpu, reqRam, reqDisk) {
+      for (const t of tiers) {
+        if (t.vcpu >= reqVcpu && t.ramGb >= reqRam && t.diskGb >= reqDisk) {
+          return { tier: t, count: 1, cluster: false };
+        }
+      }
+      const top = tiers[tiers.length - 1];
+      const count = Math.max(
+        1,
+        Math.ceil(reqVcpu / top.vcpu),
+        Math.ceil(reqRam / top.ramGb),
+        Math.ceil(reqDisk / top.diskGb)
+      );
+      return { tier: top, count, cluster: count > 1 };
+    }
+
+    function compute() {
+      const { runs, concurrency, payload, retention, archMode, hostingerRate, costView, maintHours, hourlyRate } = state;
+      const prof = PAYLOAD_PROFILES[payload] || PAYLOAD_PROFILES.medium;
+      const dailyRuns = runs / 30;
+
+      // 1. Architecture determination
+      const isQueue = archMode === "queue" || concurrency >= 15 || runs >= 80000 || (payload === "heavy" && concurrency >= 8);
+      const usePostgres = isQueue || dailyRuns >= 500 || concurrency >= 4 || payload !== "light";
+      const workerCount = isQueue ? Math.max(1, Math.ceil(concurrency / prof.workerConc)) : 0;
+
+      // 2. RAM calculation (GB)
+      const osDockerRam = 0.65;
+      const mainRam = isQueue ? 0.55 : 0.60;
+      const workerBaseRam = isQueue ? workerCount * 0.35 : 0;
+      const burstRam = concurrency * prof.ramGb;
+      const dbRam = usePostgres ? Math.min(4.0, Math.max(0.60, 0.50 + runs / 200000)) : 0.15;
+      const redisRam = isQueue ? Math.min(1.0, Math.max(0.25, 0.25 + concurrency * 0.008)) : 0;
+      const rawPeakRam = osDockerRam + mainRam + workerBaseRam + burstRam + dbRam + redisRam;
+      const bufferedRam = rawPeakRam * 1.35;
+      const recRam = pickStandard(bufferedRam, [4, 8, 16, 32]);
+
+      // 3. vCPU calculation
+      const baseCpu = isQueue ? 1.0 : (usePostgres ? 0.65 : 0.45);
+      const rawCpu = baseCpu + concurrency * prof.cpu;
+      const recVcpu = pickStandard(rawCpu, [2, 4, 8, 16]);
+
+      // 4. Storage & Log Retention calculation (GB)
+      const retainedRuns = dailyRuns * retention;
+      const retainedLogGb = (retainedRuns * prof.logKb * 1.6) / (1024 * 1024);
+      const unprunedYearGb = (runs * 12 * prof.logKb * 1.6) / (1024 * 1024);
+      const rawDiskGb = 14 + retainedLogGb * 2.5;
+      const recDisk = Math.max(40, Math.ceil(rawDiskGb / 10) * 10);
+
+      // Update slider value pills
+      document.getElementById("val-vps-runs").textContent = fmtNum(runs) + " / mo";
+      document.getElementById("val-vps-concurrency").textContent = concurrency + " concurrent";
+
+      // Architecture labels
+      const archLabel = isQueue
+        ? `Queue Mode (${workerCount} ${workerCount === 1 ? "Worker" : "Workers"} + Redis + PostgreSQL)`
+        : (usePostgres ? "Single-Node + PostgreSQL" : "Single-Node + SQLite (Starter)");
+      const dbLabel = isQueue ? `PG + Redis (${workerCount}w)` : (usePostgres ? "PostgreSQL" : "SQLite");
+
+      document.getElementById("vps-arch-badge").textContent = archLabel;
+      document.getElementById("vps-arch-title").textContent = `${recVcpu} vCPU · ${recRam} GB RAM · ${recDisk} GB NVMe`;
+      document.getElementById("vps-spec-vcpu").textContent = `${recVcpu} vCPU`;
+      document.getElementById("vps-spec-ram").textContent = `${recRam} GB`;
+      document.getElementById("vps-spec-disk").textContent = `${recDisk} GB`;
+      document.getElementById("vps-spec-db").textContent = dbLabel;
+
+      // Disk warning callout
+      const diskWarnEl = document.getElementById("vps-disk-warn");
+      const monthsToFill40 = unprunedYearGb > 0 ? (26 / (unprunedYearGb / 12)) : 99;
+      diskWarnEl.innerHTML =
+        `<strong>Execution Log Storage Check:</strong> With <strong>${retention}-day pruning</strong> enabled, active execution logs require ~<strong>${retainedLogGb.toFixed(1)} GB</strong>. ` +
+        `Without pruning, ${fmtNum(runs)} ${prof.label.toLowerCase()} runs/mo accumulate <strong>${unprunedYearGb.toFixed(0)} GB/year</strong>` +
+        (monthsToFill40 < 12 ? ` — enough to fill a 40 GB root disk in ~<strong>${Math.max(0.5, monthsToFill40).toFixed(1)} months</strong>.` : `.`);
+
+      // 5. Match 2026 Providers
+      const opsLaborUsd = maintHours * hourlyRate;
+      const paasLaborUsd = opsLaborUsd * 0.35; // Railway eliminates OS/Docker/SSL maintenance
+
+      // Hetzner Cloud (EU)
+      const hetzMatch = matchVpsTier(V.hetzner.tiers, recVcpu, recRam, recDisk);
+      const hetzEur = hetzMatch.tier.monthlyEur * hetzMatch.count;
+      const hetzInfra = hetzEur * P.eurToUsd;
+      const hetzPlan = `${hetzMatch.count > 1 ? hetzMatch.count + "× " : ""}${hetzMatch.tier.label} (${hetzMatch.tier.vcpu * hetzMatch.count} vCPU / ${hetzMatch.tier.ramGb * hetzMatch.count} GB · €${hetzEur.toFixed(2)})`;
+
+      // Hostinger KVM VPS
+      const hostMatch = matchVpsTier(V.hostinger.tiers, recVcpu, recRam, recDisk);
+      const hostUnitUsd = hostingerRate === "intro" ? hostMatch.tier.introUsd : hostMatch.tier.renewalUsd;
+      const hostInfra = hostUnitUsd * hostMatch.count;
+      const hostRateTag = hostingerRate === "intro" ? "24-mo intro" : "renewal";
+      const hostPlan = `${hostMatch.count > 1 ? hostMatch.count + "× " : ""}${hostMatch.tier.label} (${hostMatch.tier.vcpu * hostMatch.count} vCPU / ${hostMatch.tier.ramGb * hostMatch.count} GB · ${hostRateTag})`;
+
+      // DigitalOcean Basic Droplet
+      const doMatch = matchVpsTier(V.digitalOcean.tiers, recVcpu, recRam, recDisk);
+      const doInfra = doMatch.tier.monthlyUsd * doMatch.count;
+      const doPlan = `${doMatch.count > 1 ? doMatch.count + "× " : ""}${doMatch.tier.label} (${doMatch.tier.vcpu * doMatch.count} vCPU / ${doMatch.tier.ramGb * doMatch.count} GB SSD)`;
+
+      // Railway Usage-Based PaaS
+      const rw = V.railway;
+      const rwResidentRam = Math.max(1.25, rawPeakRam * 0.72);
+      const rwAvgVcpu = Math.min(recVcpu, Math.max(0.10, (runs * prof.avgSec) / 2592000 * 1.8));
+      const rwVolGb = Math.max(5, Math.ceil(retainedLogGb * 1.5 + 3));
+      const rwEgressGb = Math.max(1, (runs * prof.logKb * 1.2) / (1024 * 1024));
+      const rwUsage = rwResidentRam * rw.ramPerGbMonth + rwAvgVcpu * rw.vcpuPerMonth + rwVolGb * rw.storagePerGbMonth + rwEgressGb * rw.egressPerGb;
+      const rwIsPro = runs >= 10000 || isQueue;
+      const rwFloor = rwIsPro ? rw.proFloor : rw.hobbyFloor;
+      const rwInfra = Math.max(rwFloor, rwUsage);
+      const rwPlan = `${rwIsPro ? "Pro ($20 floor)" : "Hobby ($5 floor)"} · ~${rwResidentRam.toFixed(1)} GB RAM + ${rwAvgVcpu.toFixed(2)} avg vCPU`;
+
+      // Managed Benchmark 1: n8n Cloud (Annual)
+      const n8nMatch = matchTier(P.n8nCloud.tiers, runs, "executions");
+      const n8nInfra = n8nMatch.tier.annualEur * P.eurToUsd;
+      const n8nPlan = `${n8nMatch.tier.label} (€${n8nMatch.tier.annualEur}/mo · ${fmtNum(n8nMatch.tier.executions)} exec${n8nMatch.custom ? "+" : ""})`;
+
+      // Managed Benchmark 2: Make.com (Annual, assuming 6 modules/run)
+      const makeEstCredits = runs * 6;
+      const makePlanKey = makeEstCredits > 300000 ? "pro" : "solo";
+      const makePlanObj = P.make.plans[makePlanKey];
+      const makeMatch = matchTier(makePlanObj.tiers, makeEstCredits, "credits");
+      const makeInfra = makeMatch.tier.annual;
+      const makePlan = `${makePlanObj.label} (${fmtNum(makeMatch.tier.credits)} credits${makeMatch.custom ? "+" : ""} · ~6 mod/run)`;
+
+      const items = [
+        {
+          id: "hetzner",
+          name: "Hetzner Cloud (EU)",
+          kind: "vps",
+          infra: hetzInfra,
+          labor: opsLaborUsd,
+          custom: hetzMatch.cluster,
+          plan: hetzPlan,
+          meta: `Self-hosted · ${hetzMatch.tier.diskGb * hetzMatch.count} GB NVMe · 20 TB`,
+          cta: L.hetzner
+        },
+        {
+          id: "hostinger",
+          name: "Hostinger KVM VPS",
+          kind: "vps",
+          infra: hostInfra,
+          labor: opsLaborUsd,
+          custom: hostMatch.cluster,
+          plan: hostPlan,
+          meta: `1-click n8n Docker · ${hostMatch.tier.diskGb * hostMatch.count} GB NVMe`,
+          cta: L.hostingerVps
+        },
+        {
+          id: "digitalOcean",
+          name: "DigitalOcean Droplet",
+          kind: "vps",
+          infra: doInfra,
+          labor: opsLaborUsd,
+          custom: doMatch.cluster,
+          plan: doPlan,
+          meta: `Global regions · ${doMatch.tier.diskGb * doMatch.count} GB SSD`,
+          cta: L.digitalOcean
+        },
+        {
+          id: "railway",
+          name: "Railway (Managed PaaS)",
+          kind: "paas",
+          infra: rwInfra,
+          labor: paasLaborUsd,
+          custom: false,
+          plan: rwPlan,
+          meta: `Zero Linux admin · Usage-metered 24/7`,
+          cta: L.railway
+        },
+        {
+          id: "n8nCloud",
+          name: "n8n Cloud (Managed)",
+          kind: "managed",
+          infra: n8nInfra,
+          labor: 0,
+          custom: n8nMatch.custom,
+          plan: n8nPlan,
+          meta: `Zero ops labor · ${n8nMatch.custom ? "Exceeds 50k tier (Enterprise)" : "Managed upgrades & SSL"}`,
+          cta: L.n8nCloud
+        },
+        {
+          id: "make",
+          name: "Make.com (Managed)",
+          kind: "managed",
+          infra: makeInfra,
+          labor: 0,
+          custom: makeMatch.custom,
+          plan: makePlan,
+          meta: `Zero ops labor · Est. ${fmtNum(makeEstCredits)} credits/mo`,
+          cta: L.make
+        }
+      ];
+
+      const getDisplayCost = (item) => (costView === "tco" ? item.infra + item.labor : item.infra);
+
+      const eligible = items.filter((i) => !i.custom);
+      const bestOverall = (eligible.length ? eligible : items).reduce((a, b) => (getDisplayCost(a) <= getDisplayCost(b) ? a : b));
+      const vpsOnly = items.filter((i) => i.kind === "vps");
+      const bestVps = vpsOnly.reduce((a, b) => (a.infra <= b.infra ? a : b));
+      const maxCost = Math.max(...items.map(getDisplayCost), 1);
+
+      const archSubEl = document.getElementById("vps-arch-sub");
+      if (costView === "tco") {
+        archSubEl.textContent = `Lowest Full TCO (incl. ${maintHours}h × $${hourlyRate}/hr ops labor): ${bestOverall.name} at ~${fmtMoney(getDisplayCost(bestOverall))}/mo.`;
+      } else {
+        archSubEl.textContent = `Lowest VPS invoice: ${bestVps.name} at ${fmtMoney(bestVps.infra)}/mo (or ${fmtMoney(bestVps.infra + opsLaborUsd)}/mo including ${maintHours}h/mo ops labor).`;
+      }
+
+      // Render provider cards
+      const cardsEl = document.getElementById("vps-provider-cards");
+      cardsEl.innerHTML = items.map((item) => {
+        const displayCost = getDisplayCost(item);
+        const isWinner = item.id === bestOverall.id;
+        const badgeHtml = isWinner
+          ? `<span class="badge badge-green">${costView === "tco" ? "Lowest TCO" : "Lowest Infra"}</span>`
+          : item.kind === "managed"
+          ? `<span class="badge badge-amber">${item.custom ? "Enterprise+" : "Zero Ops"}</span>`
+          : `<span class="badge badge-slate">${item.kind === "paas" ? "Managed PaaS" : "Self-Hosted"}</span>`;
+        const linkObj = item.cta || { label: "View pricing", url: "#" };
+        const relAttr = linkObj.isAffiliate ? 'rel="sponsored noopener noreferrer"' : 'rel="noopener noreferrer"';
+        const btnClass = isWinner ? "btn btn-green btn-sm" : "btn btn-secondary btn-sm";
+        const laborLine = costView === "tco" && item.labor > 0
+          ? `<div class="control-hint" style="margin-top:2px;">Infra ${fmtMoney(item.infra)} + Ops labor ${fmtMoney(item.labor)}</div>`
+          : "";
+        return `
+          <div class="platform-card ${isWinner ? "winner" : ""}">
+            <div>
+              <div class="platform-head">
+                <span class="platform-name">${item.name}</span>
+                ${badgeHtml}
+              </div>
+              <div class="price-figure" style="margin-top:10px;">${fmtMoney(displayCost)}${item.custom ? "+" : ""} <span class="price-unit">/mo</span></div>
+              ${laborLine}
+              <div class="meta-line" style="margin-top:6px;">${item.meta}</div>
+              <div class="control-hint">${item.plan}</div>
+            </div>
+            <a href="${linkObj.url}" target="_blank" ${relAttr} class="${btnClass}">${linkObj.label} &rarr;</a>
+          </div>
+        `;
+      }).join("");
+
+      // Render bar chart
+      const barsEl = document.getElementById("vps-bars");
+      barsEl.innerHTML = items.map((item) => {
+        const cost = getDisplayCost(item);
+        const pct = Math.max(4, Math.round((cost / maxCost) * 100));
+        const fillClass = item.id === bestOverall.id ? "best" : (cost === maxCost && maxCost > 50 ? "high" : "");
+        return `
+          <div class="bar-row">
+            <span>${item.name.replace(" (Managed)", "").replace(" (Managed PaaS)", "")}</span>
+            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${pct}%"></div></div>
+            <span class="bar-val">${fmtMoney(cost)}${item.custom ? "+" : ""}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Generate tailored production .env snippet
+      const maxOldSpaceMb = Math.min(8192, Math.max(1536, Math.round((recRam * 1024 * (isQueue ? 0.35 : 0.55)) / 256) * 256));
+      const pruneMaxCount = Math.min(50000, Math.max(5000, Math.round(retainedRuns / 1000) * 1000));
+      const envLines = [
+        `# Tailored n8n Production Config — ${archLabel}`,
+        `# Target VPS: ${recVcpu} vCPU / ${recRam} GB RAM / ${recDisk} GB NVMe`,
+        `N8N_ENCRYPTION_KEY=replace-with-32-char-random-hex`,
+        `NODE_OPTIONS=--max-old-space-size=${maxOldSpaceMb}`,
+        `EXECUTIONS_DATA_PRUNE=true`,
+        `EXECUTIONS_DATA_MAX_AGE=${retention * 24}`,
+        `EXECUTIONS_DATA_PRUNE_MAX_COUNT=${pruneMaxCount}`,
+        `EXECUTIONS_DATA_SAVE_ON_ERROR=all`,
+        `EXECUTIONS_DATA_SAVE_ON_SUCCESS=${runs >= 50000 ? "none" : "all"}`
+      ];
+      if (usePostgres) {
+        envLines.push(
+          `DB_TYPE=postgresdb`,
+          `DB_POSTGRESDB_HOST=postgres`,
+          `DB_POSTGRESDB_PORT=5432`,
+          `DB_POSTGRESDB_DATABASE=n8n`,
+          `DB_POSTGRESDB_USER=n8n`,
+          `DB_POSTGRESDB_PASSWORD=replace-with-strong-password`
+        );
+      } else {
+        envLines.push(`DB_TYPE=sqlite`);
+      }
+      if (isQueue) {
+        envLines.push(
+          `EXECUTIONS_MODE=queue`,
+          `QUEUE_BULL_REDIS_HOST=redis`,
+          `QUEUE_BULL_REDIS_PORT=6379`,
+          `# Run 1 main container:   n8n start`,
+          `# Run ${workerCount} worker container(s): n8n worker --concurrency=${prof.workerConc}`
+        );
+      } else {
+        envLines.push(
+          `EXECUTIONS_MODE=regular`,
+          `N8N_CONCURRENCY_PRODUCTION_LIMIT=${Math.max(5, concurrency)}`
+        );
+      }
+      if (payload === "heavy") {
+        envLines.push(`N8N_DEFAULT_BINARY_DATA_MODE=filesystem`);
+      }
+      document.getElementById("vps-env-output").textContent = envLines.join("\n");
+
+      // Transparent math panel
+      const mathEl = document.getElementById("vps-math");
+      if (mathEl) {
+        mathEl.innerHTML = `
+          <ul>
+            <li><strong>Peak Memory Budget:</strong> OS/Docker (${osDockerRam.toFixed(2)} GB) + Main (${mainRam.toFixed(2)} GB)${isQueue ? ` + ${workerCount} Worker base (${workerBaseRam.toFixed(2)} GB)` : ""} + Burst (${concurrency} &times; ${Math.round(prof.ramGb * 1000)} MB = ${burstRam.toFixed(2)} GB) + DB (${dbRam.toFixed(2)} GB)${isQueue ? ` + Redis (${redisRam.toFixed(2)} GB)` : ""} = <strong>${rawPeakRam.toFixed(2)} GB raw</strong> &times; 1.35 headroom = <strong>${bufferedRam.toFixed(2)} GB &rarr; ${recRam} GB VPS</strong>.</li>
+            <li><strong>Peak vCPU Budget:</strong> Control/DB baseline (${baseCpu.toFixed(2)}) + Burst (${concurrency} &times; ${prof.cpu} = ${(concurrency * prof.cpu).toFixed(2)}) = <strong>${rawCpu.toFixed(2)} vCPU &rarr; ${recVcpu} vCPU tier</strong>.</li>
+            <li><strong>Disk &amp; Log Retention:</strong> ${fmtNum(retainedRuns)} retained runs (${retention}d) &times; ${prof.logKb} KB &times; 1.6 PG overhead = <strong>${retainedLogGb.toFixed(2)} GB active logs</strong> + 14 GB OS/Docker + backup headroom &rarr; <strong>${recDisk} GB min NVMe</strong>.</li>
+            <li><strong>Railway Usage Estimate:</strong> ~${rwResidentRam.toFixed(2)} GB resident RAM (&times;$10) + ~${rwAvgVcpu.toFixed(2)} avg active vCPU (&times;$20) + ${rwVolGb} GB volume (&times;$0.15) + ${rwEgressGb.toFixed(1)} GB egress (&times;$0.05) = ${fmtMoney(rwUsage)} (floor ${fmtMoney(rwFloor)}). Railway ops labor weighted at 35% of raw VPS labor (no Linux/SSL admin).</li>
+            <li><strong>Ops Labor TCO:</strong> ${maintHours} hrs/mo &times; $${hourlyRate}/hr = <strong>${fmtMoney(opsLaborUsd)}/mo</strong> added to self-hosted VPS tiers in Full TCO mode ($0 added to n8n Cloud and Make.com).</li>
+          </ul>
+        `;
+      }
+    }
+
+    runsEl.addEventListener("input", () => { state.runs = Number(runsEl.value); compute(); });
+    concEl.addEventListener("input", () => { state.concurrency = Number(concEl.value); compute(); });
+    payloadEl.addEventListener("change", () => { state.payload = payloadEl.value; compute(); });
+    retentionEl.addEventListener("change", () => { state.retention = Number(retentionEl.value); compute(); });
+    maintHrsEl.addEventListener("input", () => { state.maintHours = Math.max(0, Number(maintHrsEl.value) || 0); compute(); });
+    hourlyRateEl.addEventListener("input", () => { state.hourlyRate = Math.max(0, Number(hourlyRateEl.value) || 0); compute(); });
+
+    archBtns.forEach((b) => b.addEventListener("click", () => {
+      state.archMode = b.dataset.archMode;
+      syncButtons();
+      compute();
+    }));
+
+    hostingerBtns.forEach((b) => b.addEventListener("click", () => {
+      state.hostingerRate = b.dataset.hostingerRate;
+      syncButtons();
+      compute();
+    }));
+
+    costViewBtns.forEach((b) => b.addEventListener("click", () => {
+      state.costView = b.dataset.costView;
+      syncButtons();
+      compute();
+    }));
+
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("runs", state.runs);
+        url.searchParams.set("conc", state.concurrency);
+        url.searchParams.set("payload", state.payload);
+        url.searchParams.set("ret", state.retention);
+        url.searchParams.set("arch", state.archMode);
+        url.searchParams.set("hrate", state.hostingerRate);
+        url.searchParams.set("view", state.costView);
+        url.searchParams.set("mhrs", state.maintHours);
+        url.searchParams.set("rate", state.hourlyRate);
+        navigator.clipboard.writeText(url.toString()).then(() => {
+          const orig = copyLinkBtn.textContent;
+          copyLinkBtn.textContent = "Sizing URL Copied!";
+          setTimeout(() => { copyLinkBtn.textContent = orig; }, 2000);
+        });
+      });
+    }
+
+    syncButtons();
+    compute();
+  }
+
+  /* ------------------------------------------------------------------
    * 5. Copy Code / Template Buttons
    * ------------------------------------------------------------------ */
   function initCopyButtons() {
@@ -840,6 +1273,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initMainCalculator();
     initAiWorkflowCalculator();
+    initVpsSizingCalculator();
     initPollingEstimator();
     initMigrationRoi();
     initCopyButtons();

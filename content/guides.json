@@ -82,7 +82,7 @@
         "heading": "Infrastructure Sticker Price vs Total Cost of Ownership",
         "paragraphs": [
           "Every YouTube tutorial celebrates hosting n8n for $5/month. The server bill is real, but for a business or freelancer billing $50–$120/hour, server rent is only half the equation.",
-          "To make a rational choice between n8n Cloud (€20–€50/mo) and self-hosting, add your realistic monthly maintenance time (upgrades, SSL/proxy renewals, webhook outages, disk-full incidents) to the VPS invoice."
+          "To make a rational choice between n8n Cloud (€20–€50/mo) and self-hosting, add your realistic monthly maintenance time (upgrades, SSL/proxy renewals, webhook outages, disk-full incidents) to the VPS invoice. You can model your exact CPU, RAM, PostgreSQL, Redis, and TCO numbers in our <a href=\"/calculators/n8n-vps-sizing/\">n8n Webhook Volume &amp; VPS Sizing Estimator</a>."
         ]
       },
       {

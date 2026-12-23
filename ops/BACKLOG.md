@@ -5,7 +5,7 @@
 - [x] Polling vs Webhook Credit Burn Estimator (`/calculators/polling-credit-estimator/`)
 - [x] Migration ROI & Break-Even Calculator (`/calculators/migration-roi/`)
 - [x] AI Agent & LLM Token Cost inside Workflows Calculator (`/calculators/ai-workflow-token-cost/`)
-- [ ] Webhook Volume & VPS Sizing Estimator (Estimate CPU/RAM/PostgreSQL/Redis requirements for self-hosted n8n)
+- [x] Webhook Volume & VPS Sizing Estimator (`/calculators/n8n-vps-sizing/`)
 - [ ] Agency Multi-Client Automation Margin Calculator (Markup & per-client cost breakdown for automation freelancers)
 
 ## Priority 2 — High-Intent Commercial Guides & Benchmarks

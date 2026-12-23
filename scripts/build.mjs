@@ -98,6 +98,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="/calculators/zapier-vs-make-vs-n8n/" class="${activeNav === "cost" ? "active" : ""}">Cost Calculator</a>
         <a href="/calculators/ai-workflow-token-cost/" class="${activeNav === "ai" ? "active" : ""}">AI Token Cost</a>
+        <a href="/calculators/n8n-vps-sizing/" class="${activeNav === "vps" ? "active" : ""}">VPS Sizing</a>
         <a href="/calculators/polling-credit-estimator/" class="${activeNav === "polling" ? "active" : ""}">Polling Audit</a>
         <a href="/calculators/migration-roi/" class="${activeNav === "roi" ? "active" : ""}">Migration ROI</a>
         <a href="/guides/" class="${activeNav === "guides" ? "active" : ""}">Guides</a>
@@ -122,6 +123,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
         <ul class="footer-list">
           <li><a href="/calculators/zapier-vs-make-vs-n8n/">Zapier vs Make vs n8n</a></li>
           <li><a href="/calculators/ai-workflow-token-cost/">AI Workflow Token Cost</a></li>
+          <li><a href="/calculators/n8n-vps-sizing/">n8n VPS Sizing Estimator</a></li>
           <li><a href="/calculators/polling-credit-estimator/">Polling Credit Estimator</a></li>
           <li><a href="/calculators/migration-roi/">Migration ROI Calculator</a></li>
         </ul>
@@ -248,10 +250,16 @@ function buildHomePage() {
       <h2 style="margin-top:0;">Specialized Diagnostic Calculators &amp; Templates</h2>
       <div class="grid-2">
         <div class="card">
-          <span class="badge badge-green">New · LLM + Platform</span>
+          <span class="badge badge-green">New · Self-Hosting Infra</span>
+          <h3><a href="/calculators/n8n-vps-sizing/" style="color:var(--text);">n8n Webhook Volume &amp; VPS Sizing Estimator</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Size exact vCPU, RAM, NVMe log storage, PostgreSQL, and Redis queue workers—and compare live 2026 Hetzner, Hostinger, DigitalOcean, Railway, and n8n Cloud costs.</p>
+          <a href="/calculators/n8n-vps-sizing/" class="btn btn-green btn-sm">Open VPS Sizing Tool &rarr;</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-green">LLM + Platform</span>
           <h3><a href="/calculators/ai-workflow-token-cost/" style="color:var(--text);">AI Agent &amp; LLM Token Cost Calculator</a></h3>
           <p style="color:var(--text-muted);font-size:0.94rem;">Combine OpenAI, Claude, and Gemini token spend (including multi-turn context buildup and prompt caching) with Zapier, Make.com, and n8n platform fees.</p>
-          <a href="/calculators/ai-workflow-token-cost/" class="btn btn-green btn-sm">Open AI Cost Calculator &rarr;</a>
+          <a href="/calculators/ai-workflow-token-cost/" class="btn btn-secondary btn-sm">Open AI Cost Calculator &rarr;</a>
         </div>
         <div class="card">
           <span class="badge badge-amber">Credit Leak Audit</span>
@@ -265,12 +273,14 @@ function buildHomePage() {
           <p style="color:var(--text-muted);font-size:0.94rem;">Compare rebuild engineering hours against monthly invoice savings to see exact payback months before migrating off Zapier.</p>
           <a href="/calculators/migration-roi/" class="btn btn-secondary btn-sm">Open ROI Tool &rarr;</a>
         </div>
-        <div class="card">
+      </div>
+      <div class="card" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div>
           <span class="badge badge-slate">Copy &amp; Deploy</span>
-          <h3><a href="/templates/" style="color:var(--text);">Free n8n &amp; Migration Templates</a></h3>
-          <p style="color:var(--text-muted);font-size:0.94rem;">Copy production-ready n8n Global Error Alerter JSON, Docker Compose with auto log-pruning, and a Zapier Audit CSV sheet.</p>
-          <a href="/templates/" class="btn btn-secondary btn-sm">Browse Templates &rarr;</a>
+          <h3 style="margin:8px 0 4px;"><a href="/templates/" style="color:var(--text);">Free n8n JSON Templates, Docker Config &amp; Zapier Audit CSV</a></h3>
+          <p style="color:var(--text-muted);font-size:0.92rem;margin:0;">Copy production-ready n8n Global Error Alerter JSON, Docker Compose with auto log-pruning, and a Zapier Audit CSV sheet—no email gate.</p>
         </div>
+        <a href="/templates/" class="btn btn-primary btn-sm">Browse Templates &rarr;</a>
       </div>
     </div>
   </section>
@@ -384,14 +394,14 @@ function buildMainCalculatorPage() {
       <h2>Next Steps After Running Your Numbers</h2>
       <div class="grid-3">
         <div class="card">
+          <h3>Planning to Self-Host n8n?</h3>
+          <p style="color:var(--text-muted);">Size your exact vCPU, RAM, PostgreSQL, and Redis queue workers and compare live Hetzner, Hostinger, DigitalOcean, and Railway tiers.</p>
+          <a href="/calculators/n8n-vps-sizing/" class="btn btn-secondary btn-sm">Open VPS Sizing Estimator &rarr;</a>
+        </div>
+        <div class="card">
           <h3>Adding LLM or AI Agent Steps?</h3>
           <p style="color:var(--text-muted);">Model combined OpenAI, Claude, or Gemini token spend plus platform fees for multi-turn agent loops.</p>
           <a href="/calculators/ai-workflow-token-cost/" class="btn btn-secondary btn-sm">Run AI Token Calculator &rarr;</a>
-        </div>
-        <div class="card">
-          <h3>Check Your Hidden Polling Waste</h3>
-          <p style="color:var(--text-muted);">If your Make.com estimate looks higher than expected, scheduled polling triggers are usually the culprit.</p>
-          <a href="/calculators/polling-credit-estimator/" class="btn btn-secondary btn-sm">Run Polling Estimator &rarr;</a>
         </div>
         <div class="card">
           <h3>Estimate Your Migration Payback</h3>
@@ -1015,6 +1025,374 @@ function buildAiWorkflowCostPage() {
   writePage("/calculators/ai-workflow-token-cost/", html);
 }
 
+function buildVpsSizingPage() {
+  const vps = pricing.vpsProviders;
+  const faqs = [
+    {
+      q: "Why does n8n crash on a 1 GB or 2 GB RAM VPS even with low monthly volume?",
+      a: "n8n runs on Node.js, which keeps active JSON items, API responses, and binary buffers in memory during execution. Even a modest workflow pulling 1,000 rows from an API or generating a PDF can temporarily spike memory by 400–900 MB on top of the OS, Docker daemon, and database. Starting with 4 GB RAM gives Node.js V8 garbage collection headroom and prevents abrupt OOM kills."
+    },
+    {
+      q: "When should I switch self-hosted n8n from SQLite to PostgreSQL?",
+      a: "Move to PostgreSQL as soon as you cross roughly 500 executions per day (15,000/month), run concurrent webhook bursts (4+ simultaneous requests), or rely on production reliability. SQLite uses file-level write locks that stall concurrent webhook saves and cannot be used with Redis queue mode."
+    },
+    {
+      q: "When do I actually need n8n Queue Mode with Redis and workers?",
+      a: "Queue mode is recommended once peak bursts exceed ~15 simultaneous executions, monthly volume passes ~80,000 runs, or heavy binary/AI workflows run alongside time-sensitive webhooks. In queue mode, the main n8n container receives webhooks immediately and enqueues job IDs in Redis so separate worker containers execute the heavy logic without blocking incoming HTTP requests."
+    },
+    {
+      q: "Why does Railway cost $20–$30+/month for n8n when the Hobby plan starts at $5/month?",
+      a: "Railway's $5 Hobby fee is a monthly usage credit floor, not a flat unlimited server. Railway bills $10 per GB-RAM/month and $20 per active vCPU/month continuously. Because an n8n instance listening for webhooks stays resident 24/7 (typically 1.5–2.5 GB combined with PostgreSQL), memory usage alone consumes $15–$25/month even when CPU sits mostly idle."
+    },
+    {
+      q: "Is Hostinger KVM 1 (1 vCPU / 4 GB RAM) enough for production n8n?",
+      a: "KVM 1 works for low-concurrency personal or hobby automations under ~5,000–10,000 runs/month with light JSON payloads. For production webhooks, PostgreSQL, or burst concurrency of 4+ simultaneous workflows, step up to at least 2 vCPU / 8 GB RAM (Hostinger KVM 2 or Hetzner CX23/CX33) so a single CPU-bound Code node cannot starve incoming webhooks."
+    },
+    {
+      q: "How do I stop n8n execution logs from filling up my VPS disk?",
+      a: "Enable built-in log pruning with EXECUTIONS_DATA_PRUNE=true, set EXECUTIONS_DATA_MAX_AGE=168 (7 days in hours), and cap EXECUTIONS_DATA_PRUNE_MAX_COUNT=20000. On high-volume webhook workflows, also set EXECUTIONS_DATA_SAVE_ON_SUCCESS=none so only failed runs store full payloads in PostgreSQL."
+    }
+  ];
+
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / n8n VPS Sizing Estimator</div>
+      <div class="eyebrow"><span class="dot-green"></span> Verified 2026 VPS &amp; Cloud Pricing (${escHtml(VERIFIED_DATE)})</div>
+      <h1>n8n Webhook Volume &amp; VPS Sizing Estimator</h1>
+      <p class="lead">Calculate exact vCPU, RAM, NVMe storage, PostgreSQL, and Redis queue-worker specs for self-hosted n8n—then compare real 2026 monthly bills across Hetzner, Hostinger (intro vs renewal), DigitalOcean, Railway, n8n Cloud, and Make.com.</p>
+
+      <section id="vps-sizing-calculator" class="card" aria-label="n8n Webhook Volume and VPS Sizing Estimator">
+        <div class="calc-layout">
+          <div>
+            <div class="control-group">
+              <div class="control-label">
+                <label for="vps-runs">Monthly Webhook / Workflow Runs</label>
+                <span class="control-value" id="val-vps-runs">25,000 / mo</span>
+              </div>
+              <input type="range" id="vps-runs" min="1000" max="500000" step="1000" value="25000">
+              <div class="control-hint">Total workflow executions per month across webhooks, schedules, and sub-workflows.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="vps-concurrency">Peak Simultaneous Executions</label>
+                <span class="control-value" id="val-vps-concurrency">8 concurrent</span>
+              </div>
+              <input type="range" id="vps-concurrency" min="1" max="60" step="1" value="8">
+              <div class="control-hint">Highest burst of overlapping webhooks or parallel runs during peak traffic (drives RAM &amp; queue mode).</div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="vps-payload">Average Payload &amp; Node Weight</label>
+              <select id="vps-payload">
+                <option value="light">Light JSON / API Routing (~40 KB log, ~45 MB RAM/exec)</option>
+                <option value="medium" selected>Medium CRM / AI / Multi-Step (~180 KB log, ~110 MB RAM/exec)</option>
+                <option value="heavy">Heavy Binary / PDF / Scrapers / Large Arrays (~950 KB log, ~260 MB RAM/exec)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="vps-retention">Execution Log Retention (Pruning Window)</label>
+              <select id="vps-retention">
+                <option value="3">3 days (72 hours — aggressive pruning)</option>
+                <option value="7" selected>7 days (168 hours — recommended default)</option>
+                <option value="14">14 days (336 hours — agency debugging)</option>
+                <option value="30">30 days (720 hours — compliance/audit)</option>
+                <option value="90">90 days (2,160 hours — heavy DB footprint)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Execution Architecture</span></div>
+              <div class="segmented">
+                <button type="button" data-arch-mode="auto" class="active">Auto-Recommend</button>
+                <button type="button" data-arch-mode="queue">Force Queue + Redis</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Hostinger VPS Pricing Basis</span></div>
+              <div class="segmented">
+                <button type="button" data-hostinger-rate="renewal" class="active">Renewal (Realistic)</button>
+                <button type="button" data-hostinger-rate="intro">24-Mo Intro Promo</button>
+              </div>
+              <div class="control-hint">Intro rates require 24 months prepaid upfront; renewal rates show ongoing monthly cost.</div>
+            </div>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="vps-maint-hours">Ops Maint. Hrs/Mo</label>
+                <input type="number" id="vps-maint-hours" min="0" max="20" step="0.5" value="1.5">
+              </div>
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="vps-hourly-rate">Engineer Rate ($/hr)</label>
+                <input type="number" id="vps-hourly-rate" min="0" max="300" step="5" value="75">
+              </div>
+            </div>
+            <div class="control-hint" style="margin-bottom:12px;">Used in the Full TCO view to compare self-hosting maintenance labor against managed n8n Cloud &amp; Make.com.</div>
+
+            <div class="btn-row">
+              <button type="button" id="vps-copy-link" class="btn btn-secondary btn-sm">Copy Shareable Sizing URL</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="savings-banner">
+              <div>
+                <div class="savings-title" id="vps-arch-badge">Recommended Architecture</div>
+                <div class="savings-amount" id="vps-arch-title">4 vCPU · 8 GB RAM · 80 GB NVMe</div>
+                <div class="savings-sub" id="vps-arch-sub">Adjust workload sliders to size your n8n server and compare 2026 providers.</div>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:16px;">
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Target vCPU</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="vps-spec-vcpu">4 vCPU</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Target RAM</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="vps-spec-ram">8 GB</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Min NVMe Disk</div>
+                <div class="price-figure" style="font-size:1.3rem;" id="vps-spec-disk">40 GB</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">State &amp; Queue</div>
+                <div class="price-figure" style="font-size:1.05rem;line-height:1.25;" id="vps-spec-db">PostgreSQL</div>
+              </div>
+            </div>
+
+            <div id="vps-disk-warn" class="callout callout-amber" style="margin:0 0 18px;font-size:0.88rem;"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">2026 Hosting &amp; Managed Comparison</div>
+              <div class="segmented" style="max-width:340px;">
+                <button type="button" data-cost-view="infra" class="active">Infra Bill Only</button>
+                <button type="button" data-cost-view="tco">Full TCO (+ Ops Labor)</button>
+              </div>
+            </div>
+
+            <div class="grid-2" id="vps-provider-cards"></div>
+
+            <div class="bar-chart">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:12px;">Monthly Cost Comparison (USD)</div>
+              <div id="vps-bars"></div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">Tailored Production .env Configuration</span>
+                <button type="button" class="btn btn-primary btn-sm" data-copy-target="vps-env-output">Copy .env Snippet</button>
+              </div>
+              <pre><code id="vps-env-output"></code></pre>
+            </div>
+
+            <details style="margin-top:14px;">
+              <summary>Show Exact Hardware, Storage &amp; Pricing Math</summary>
+              <div id="vps-math" style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);"></div>
+              <p class="control-hint">All VPS and cloud pricing verified ${escHtml(VERIFIED_DATE)}. <a href="/methodology/">Read full methodology &rarr;</a></p>
+            </details>
+
+            <p class="disclosure-note">Independent benchmark. Some outbound links (such as Make.com) are partner links at zero extra cost to you (<a href="/disclosure/">Disclosure</a>).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:16px;">
+    <div class="container-narrow">
+      <h2 style="margin-top:0;">Verified December 2026 VPS &amp; PaaS Pricing Matrix for n8n</h2>
+      <p>Most self-hosting tutorials still quote outdated 2023 promotional pricing or compare 1 vCPU introductory plans against production cloud instances without noting renewal jumps or metered RAM costs. Every tier in the calculator above is sourced directly from published December 2026 provider pricing pages (EUR rates converted at <strong>${pricing.eurToUsd} USD/EUR</strong>).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider &amp; Plan</th>
+              <th class="num">vCPU / RAM</th>
+              <th class="num">Storage</th>
+              <th class="num">Traffic</th>
+              <th class="num">Monthly Price</th>
+              <th>Key Billing Caveat</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${vps.hetzner.tiers.map((t) => `
+            <tr>
+              <td><strong>Hetzner ${escHtml(t.label)}</strong></td>
+              <td class="num">${t.vcpu} vCPU / ${t.ramGb} GB</td>
+              <td class="num">${t.diskGb} GB NVMe</td>
+              <td class="num">${t.bandwidthTb} TB</td>
+              <td class="num">€${t.monthlyEur.toFixed(2)} (~$${(t.monthlyEur * pricing.eurToUsd).toFixed(2)})</td>
+              <td>EU locations (DE/FI), excl. VAT; hourly cap</td>
+            </tr>`).join("")}
+            ${vps.hostinger.tiers.map((t) => `
+            <tr>
+              <td><strong>Hostinger ${escHtml(t.label)}</strong></td>
+              <td class="num">${t.vcpu} vCPU / ${t.ramGb} GB</td>
+              <td class="num">${t.diskGb} GB NVMe</td>
+              <td class="num">${t.bandwidthTb} TB</td>
+              <td class="num">$${t.introUsd.toFixed(2)} intro / $${t.renewalUsd.toFixed(2)} ren.</td>
+              <td>Intro requires 24-mo upfront; 1-click n8n template</td>
+            </tr>`).join("")}
+            ${vps.digitalOcean.tiers.map((t) => `
+            <tr>
+              <td><strong>DigitalOcean ${escHtml(t.label)}</strong></td>
+              <td class="num">${t.vcpu} vCPU / ${t.ramGb} GB</td>
+              <td class="num">${t.diskGb} GB SSD</td>
+              <td class="num">${t.bandwidthTb} TB</td>
+              <td class="num">$${t.monthlyUsd.toFixed(2)}</td>
+              <td>Per-second billing up to cap; global regions</td>
+            </tr>`).join("")}
+            <tr>
+              <td><strong>Railway (Hobby / Pro)</strong></td>
+              <td class="num">Dynamic (Usage)</td>
+              <td class="num">$0.15/GB-mo</td>
+              <td class="num">$0.05/GB</td>
+              <td class="num">$10/GB RAM + $20/vCPU</td>
+              <td>$5 Hobby / $20 Pro credit floor; 24/7 RAM billed continuously</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How n8n Actually Consumes CPU, RAM, and Disk Under Webhook Bursts</h2>
+      <p>Monthly execution count alone is a poor predictor of server crashes. A workspace running 60,000 evenly spaced webhooks per month averages only <strong>1.4 executions per minute</strong>—easily handled by a single 2 vCPU / 4 GB VPS. By contrast, a workspace with just 15,000 executions per month that receives <strong>25 simultaneous Stripe or Shopify webhooks</strong> during a product launch will crash an undersized container in under ten seconds.</p>
+      <p>Three hardware constraints govern self-hosted n8n stability in production:</p>
+      <ul>
+        <li style="margin-bottom:10px;"><strong>RAM is the #1 crash trigger (not CPU):</strong> Because n8n executes workflows inside Node.js, every active execution loads its JSON items and intermediate node outputs into the V8 heap. Light API routing uses roughly 35–50 MB per active run, medium CRM and LLM workflows average 90–130 MB, and workflows handling PDFs, images, or 5,000-row CSV transformations can spike to 250–400+ MB per concurrent run. Always keep at least 35% memory headroom for V8 garbage collection and PostgreSQL buffers.</li>
+        <li style="margin-bottom:10px;"><strong>SQLite write-locking breaks concurrent webhooks:</strong> Default n8n installs ship with SQLite for zero-config convenience. SQLite serializes write transactions through a single file lock. Once your instance crosses roughly 500 runs/day or handles 4+ overlapping webhooks, SQLite contention causes <code>SQLITE_BUSY</code> timeouts and stalled webhook responses. Switching to PostgreSQL eliminates write-lock failures and unlocks horizontal scaling.</li>
+        <li style="margin-bottom:10px;"><strong>Single-process webhook starvation vs Redis Queue Mode:</strong> In default <code>regular</code> mode, one Node.js event loop receives incoming webhooks, serves the editor UI, and executes heavy JavaScript/AI nodes simultaneously. When peak concurrency passes ~15 runs or heavy binary nodes block the loop, external callers time out (HTTP 504). Switching to <code>EXECUTIONS_MODE=queue</code> separates the lightweight <strong>Main</strong> webhook receiver from one or more <strong>Worker</strong> containers (default <code>--concurrency=10</code> per worker) backed by Redis.</li>
+      </ul>
+
+      <h2>3 Worked n8n Sizing Examples (Step-by-Step Math)</h2>
+      <p>Here is how the exact hardware and provider math plays out across three realistic production profiles using verified December 2026 rates:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Workload Profile</th>
+              <th class="num">Recommended Spec</th>
+              <th>Architecture</th>
+              <th class="num">Hetzner (EU)</th>
+              <th class="num">Hostinger (Ren.)</th>
+              <th class="num">DigitalOcean</th>
+              <th class="num">Railway Est.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A. Lean Agency Router</strong><br><span style="font-size:0.82rem;color:var(--text-light);">10k runs/mo · 4 concurrent · Light JSON · 7d logs</span></td>
+              <td class="num">2 vCPU / 4 GB / 40 GB</td>
+              <td>Single-Node + PostgreSQL</td>
+              <td class="num"><strong>$6.47/mo</strong> (CX23)</td>
+              <td class="num">$14.99/mo (KVM 2*)</td>
+              <td class="num">$24.00/mo (4GB)</td>
+              <td class="num">~$20.00/mo (Pro)</td>
+            </tr>
+            <tr>
+              <td><strong>B. E-Commerce &amp; AI Ops</strong><br><span style="font-size:0.82rem;color:var(--text-light);">60k runs/mo · 18 concurrent · Medium · 14d logs</span></td>
+              <td class="num">4 vCPU / 8 GB / 40 GB</td>
+              <td>Queue Mode (2 Workers + Redis + PG)</td>
+              <td class="num"><strong>$9.71/mo</strong> (CX33)</td>
+              <td class="num">$28.99/mo (KVM 4*)</td>
+              <td class="num">$48.00/mo (8GB)</td>
+              <td class="num">~$42.73/mo</td>
+            </tr>
+            <tr>
+              <td><strong>C. Heavy PDF / Scraper Pipeline</strong><br><span style="font-size:0.82rem;color:var(--text-light);">200k runs/mo · 35 concurrent · Heavy · 7d logs</span></td>
+              <td class="num">16 vCPU / 32 GB / 190 GB</td>
+              <td>Queue Mode (7 Workers + Redis + PG + S3)</td>
+              <td class="num"><strong>$32.39/mo</strong> (CX53)</td>
+              <td class="num">$99.98/mo (2× KVM 8*)</td>
+              <td class="num">$192.00/mo (2× 16GB)</td>
+              <td class="num">~$158.04/mo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-light);margin-top:-8px;">*Note on Hostinger vCPU ratios: Hostinger KVM 1 pairs 1 vCPU with 4 GB RAM, and KVM 2 pairs 2 vCPU with 8 GB RAM. When your burst concurrency strictly requires 2 or 4 vCPUs, Hostinger steps up to KVM 2 or KVM 4 even though the RAM allowance exceeds your baseline requirement.</p>
+
+      <h3>Walkthrough of Scenario B (60,000 Runs/Month, 18 Concurrent Bursts)</h3>
+      <ul>
+        <li style="margin-bottom:8px;"><strong>Architecture Trigger:</strong> Because peak concurrency is 18 (&ge;15 threshold), the estimator recommends <strong>Queue Mode</strong> with <code>ceil(18 / 10) = 2</code> n8n worker containers, 1 main webhook container, PostgreSQL, and Redis.</li>
+        <li style="margin-bottom:8px;"><strong>Memory Budget:</strong> Base OS/Docker/Caddy (0.65 GB) + Main container (0.55 GB) + 2 worker bases (0.70 GB) + 18 concurrent medium executions (18 &times; 0.11 GB = 1.98 GB) + PostgreSQL (0.80 GB) + Redis (0.39 GB) = <strong>5.07 GB raw peak</strong>. Multiplying by the 1.35&times; OOM headroom factor equals <strong>6.85 GB</strong>, cleanly mapping to an <strong>8 GB RAM</strong> server.</li>
+        <li style="margin-bottom:8px;"><strong>CPU Budget:</strong> Control plane + DB/Redis baseline (1.0 vCPU) + burst compute (18 &times; 0.15 = 2.7 vCPU) = <strong>3.7 vCPU</strong>, mapping to a <strong>4 vCPU</strong> tier.</li>
+        <li style="margin-bottom:8px;"><strong>Log Storage Math:</strong> 14 days of retention stores <code>(60,000 / 30) &times; 14 = 28,000</code> executions. At 180 KB average JSON payload &times; 1.6 PostgreSQL index/WAL overhead, active logs consume <strong>7.69 GB</strong> (requiring at least 40–50 GB NVMe after OS, images, and backup snapshots). Without pruning enabled, that exact workload would accumulate <strong>198 GB/year</strong> and fill an 80 GB VPS disk inside 4 months.</li>
+      </ul>
+
+      <h2>The #1 Silent Production Outage: Unpruned Execution History</h2>
+      <p>Almost every self-hosted n8n crash after month two is not a CPU bottleneck—it is a <strong>100% full root disk</strong> caused by saving every successful execution payload in PostgreSQL indefinitely. When PostgreSQL runs out of disk space, writes fail silently, Redis queues back up, and Docker cannot rotate logs.</p>
+      <div class="callout">
+        <strong>Production Rule:</strong> Always set <code>EXECUTIONS_DATA_PRUNE=true</code> and <code>EXECUTIONS_DATA_MAX_AGE=168</code> (7 days) in your environment file before turning on production webhooks. For high-frequency webhook routers exceeding 50,000 runs/month, set <code>EXECUTIONS_DATA_SAVE_ON_SUCCESS=none</code> so PostgreSQL only stores failed executions and manual test runs—cutting database disk usage by 90%+ instantly.
+      </div>
+
+      <h2>Honest Trade-Offs: When Managed Beats a $10 VPS</h2>
+      <p>Toggle the <strong>Full TCO (+ Ops Labor)</strong> button inside the calculator above to see the economic reality that pure server benchmarks hide:</p>
+      <ul>
+        <li style="margin-bottom:8px;"><strong>If your team bills $75/hr and spends 1.5 hours/month on server hygiene</strong> (Docker version upgrades, PostgreSQL backups, SSL/Caddy renewals, and monitoring alerts), your real monthly cost on a $9.71 Hetzner box is <strong>$122.21/month</strong>.</li>
+        <li style="margin-bottom:8px;"><strong>Below 10,000 executions/month:</strong> <a href="/guides/self-hosting-n8n-real-cost/">n8n Cloud Starter (€20/mo) or Pro (€50/mo)</a>—or <a href="/guides/zapier-vs-make-vs-n8n-pricing-2026/">Make.com Core ($12–$55/mo)</a> for visual 3–6 step workflows—often costs less in true TCO than maintaining Linux infrastructure yourself, with zero pager duty.</li>
+        <li style="margin-bottom:8px;"><strong>Where self-hosting unambiguously wins:</strong> Above 15,000–50,000 executions/month, multi-step AI agent loops, strict EU/VPC data-residency requirements, or agencies consolidating 10+ client workflows onto one managed cluster where a $10–$32/mo VPS replaces $300–$1,200/mo in SaaS execution tiers.</li>
+      </ul>
+
+      <div class="card" style="margin:32px 0;">
+        <h3 style="margin-top:0;">Deploy Your Sized Stack or Compare Managed Alternatives</h3>
+        <p style="color:var(--text-muted);margin-top:0;">Pick the hosting tier that matches your technical comfort—or grab our ready-to-paste Docker Compose and Global Error Alerter templates.</p>
+        <div class="btn-row">
+          ${renderLinkButton("hetzner", "btn btn-secondary")}
+          ${renderLinkButton("hostingerVps", "btn btn-secondary")}
+          ${renderLinkButton("railway", "btn btn-secondary")}
+          ${renderLinkButton("n8nCloud", "btn btn-secondary")}
+          ${renderLinkButton("make", "btn btn-green")}
+          <a href="/templates/" class="btn btn-secondary">Get Docker &amp; Error Templates &rarr;</a>
+        </div>
+        <p class="disclosure-note">Editorial independence guaranteed. See our <a href="/methodology/">Methodology</a> and <a href="/disclosure/">Disclosure</a>.</p>
+      </div>
+
+      <section>
+        <h2>Frequently Asked Questions</h2>
+        ${faqs.map((f) => `<details><summary>${escHtml(f.q)}</summary><p style="margin:10px 0 0;color:var(--text-muted);">${escHtml(f.a)}</p></details>`).join("")}
+      </section>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "n8n Webhook Volume & VPS Sizing Estimator (2026)",
+    description: "Interactive 2026 n8n VPS sizing calculator. Estimate vCPU, RAM, NVMe storage, PostgreSQL, and Redis queue workers and compare live Hetzner, Hostinger, DigitalOcean, Railway, and n8n Cloud costs.",
+    routePath: "/calculators/n8n-vps-sizing/",
+    activeNav: "vps",
+    bodyHtml,
+    includeCalcData: true,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "n8n Webhook Volume & VPS Sizing Estimator",
+        "url": `${SITE_URL}/calculators/n8n-vps-sizing/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((f) => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": { "@type": "Answer", "text": f.a }
+        }))
+      }
+    ]
+  });
+
+  writePage("/calculators/n8n-vps-sizing/", html);
+}
+
 function buildGuidesIndex() {
   const bodyHtml = `
   <section class="hero">
@@ -1190,6 +1568,7 @@ function buildTrustPages() {
             <li><strong>n8n Cloud Executions:</strong> <code>Runs &times; 1</code>. Multi-node workflows count as 1 execution per complete run. EUR pricing is converted at <strong>${pricing.eurToUsd} USD/EUR</strong>.</li>
             <li><strong>n8n Self-Hosted VPS:</strong> Flat infrastructure estimate for a 2 vCPU / 4 GB RAM VPS ($6/mo) scaling to 4 vCPU / 8 GB ($14/mo) and queue-mode clusters ($36/mo). Does not include engineering maintenance hours (use our <a href="/calculators/migration-roi/">Migration ROI Calculator</a> to factor in labor).</li>
             <li><strong>AI Agent &amp; Multi-Turn LLM Tokens:</strong> For a workflow with <code>L</code> turns, static system prompt <code>S</code>, fresh input <code>I</code>, and output <code>O</code> per turn, total input per run equals <code>L &times; (S + I) + [L(L &minus; 1) / 2] &times; (I + O)</code> to model stateless conversation history accumulation. With Prompt Caching enabled, repeated in-run prefix turns plus 70% of Turn-1 system prompt tokens are billed at each provider's verified cached-read rate (90%–95% discount). Batch API applies the published 50% asynchronous discount.</li>
+            <li><strong>n8n VPS &amp; Queue-Mode Sizing:</strong> Peak RAM sums OS/Docker overhead (0.65 GB), n8n main/worker bases, peak concurrent execution memory (45 MB light / 110 MB medium / 260 MB heavy), PostgreSQL buffers, and Redis queue memory (when peak concurrency &ge; 15, runs &ge; 80,000/mo, or heavy concurrency &ge; 8), multiplied by a 1.35&times; V8 OOM safety factor. Disk retention models <code>(Runs / 30) &times; Retention Days &times; Payload KB &times; 1.6</code> PostgreSQL index/WAL overhead. Railway estimates apply live usage rates ($10/GB resident RAM, $20/active vCPU, $0.15/GB storage) against Hobby ($5) and Pro ($20) credit floors.</li>
           </ul>
           <h2>Official Sources Audited</h2>
           <ul>
@@ -1199,6 +1578,10 @@ function buildTrustPages() {
             <li><a href="${escHtml(pricing.sources.openai)}" target="_blank" rel="noopener noreferrer">OpenAI API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.anthropic)}" target="_blank" rel="noopener noreferrer">Anthropic Claude API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.gemini)}" target="_blank" rel="noopener noreferrer">Google Gemini API Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.hetzner)}" target="_blank" rel="noopener noreferrer">Hetzner Cloud Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.hostinger)}" target="_blank" rel="noopener noreferrer">Hostinger n8n KVM VPS Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.digitalOcean)}" target="_blank" rel="noopener noreferrer">DigitalOcean Droplets Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.railway)}" target="_blank" rel="noopener noreferrer">Railway Official Usage Pricing</a></li>
           </ul>
         </div>
       </div>
@@ -1292,6 +1675,7 @@ fs.mkdirSync(DIST, { recursive: true });
 buildHomePage();
 buildMainCalculatorPage();
 buildAiWorkflowCostPage();
+buildVpsSizingPage();
 buildPollingEstimatorPage();
 buildMigrationRoiPage();
 buildGuidesIndex();

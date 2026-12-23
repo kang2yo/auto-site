@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-22",
+  "lastVerified": "2026-12-23",
   "eurToUsd": 1.08,
   "sources": {
     "zapier": "https://zapier.com/pricing",
@@ -7,7 +7,11 @@
     "n8n": "https://n8n.io/pricing/",
     "openai": "https://openai.com/api/pricing/",
     "anthropic": "https://platform.claude.com/",
-    "gemini": "https://ai.google.dev/gemini-api/docs/pricing"
+    "gemini": "https://ai.google.dev/gemini-api/docs/pricing",
+    "hetzner": "https://www.hetzner.com/cloud/",
+    "hostinger": "https://www.hostinger.com/vps/n8n-hosting",
+    "digitalOcean": "https://www.digitalocean.com/pricing/droplets",
+    "railway": "https://railway.com/pricing"
   },
   "zapier": {
     "name": "Zapier",
@@ -214,5 +218,46 @@
       "outputPer1M": 40.00,
       "note": "Frontier flagship tier; 95% cached input discount."
     }
-  ]
+  ],
+  "vpsProviders": {
+    "hetzner": {
+      "name": "Hetzner Cloud (EU)",
+      "billingNote": "Hourly billing up to monthly cap (EU Germany/Finland, incl. primary IPv4, 20 TB traffic, excl. VAT). US/SG regions carry higher rates.",
+      "tiers": [
+        { "label": "CX23", "vcpu": 2, "ramGb": 4, "diskGb": 40, "bandwidthTb": 20, "monthlyEur": 5.99 },
+        { "label": "CX33", "vcpu": 4, "ramGb": 8, "diskGb": 80, "bandwidthTb": 20, "monthlyEur": 8.99 },
+        { "label": "CX43", "vcpu": 8, "ramGb": 16, "diskGb": 160, "bandwidthTb": 20, "monthlyEur": 16.49 },
+        { "label": "CX53", "vcpu": 16, "ramGb": 32, "diskGb": 320, "bandwidthTb": 20, "monthlyEur": 29.99 }
+      ]
+    },
+    "hostinger": {
+      "name": "Hostinger KVM VPS",
+      "billingNote": "AMD EPYC + NVMe with 1-click n8n Docker template. Intro price requires 24-month upfront term; standard renewal rate applies after.",
+      "tiers": [
+        { "label": "KVM 1", "vcpu": 1, "ramGb": 4, "diskGb": 50, "bandwidthTb": 4, "introUsd": 6.49, "renewalUsd": 11.99 },
+        { "label": "KVM 2", "vcpu": 2, "ramGb": 8, "diskGb": 100, "bandwidthTb": 8, "introUsd": 8.99, "renewalUsd": 14.99 },
+        { "label": "KVM 4", "vcpu": 4, "ramGb": 16, "diskGb": 200, "bandwidthTb": 16, "introUsd": 12.99, "renewalUsd": 28.99 },
+        { "label": "KVM 8", "vcpu": 8, "ramGb": 32, "diskGb": 400, "bandwidthTb": 32, "introUsd": 25.99, "renewalUsd": 49.99 }
+      ]
+    },
+    "digitalOcean": {
+      "name": "DigitalOcean Droplets",
+      "billingNote": "Basic Regular SSD Droplets billed per-second up to monthly cap. No long-term lock-in; Premium AMD NVMe runs ~10–15% higher.",
+      "tiers": [
+        { "label": "Basic 4GB", "vcpu": 2, "ramGb": 4, "diskGb": 80, "bandwidthTb": 4, "monthlyUsd": 24.00 },
+        { "label": "Basic 8GB", "vcpu": 4, "ramGb": 8, "diskGb": 160, "bandwidthTb": 5, "monthlyUsd": 48.00 },
+        { "label": "Basic 16GB", "vcpu": 8, "ramGb": 16, "diskGb": 320, "bandwidthTb": 6, "monthlyUsd": 96.00 }
+      ]
+    },
+    "railway": {
+      "name": "Railway (Managed PaaS)",
+      "billingNote": "Usage-based per-minute billing ($10/GB RAM, $20/vCPU, $0.15/GB volume, $0.05/GB egress). Hobby ($5) & Pro ($20) include equivalent credit floors.",
+      "ramPerGbMonth": 10.00,
+      "vcpuPerMonth": 20.00,
+      "storagePerGbMonth": 0.15,
+      "egressPerGb": 0.05,
+      "hobbyFloor": 5.00,
+      "proFloor": 20.00
+    }
+  }
 }

@@ -40,6 +40,12 @@
       "program": "DigitalOcean Affiliate — 10% recurring for 12 months",
       "signupUrl": "https://www.digitalocean.com/partners/affiliates"
     },
+    "hetzner": {
+      "label": "View Hetzner Cloud CX Tiers",
+      "url": "https://www.hetzner.com/cloud/",
+      "isAffiliate": false,
+      "program": "Direct reference link (objective EU VPS benchmark)"
+    },
     "zapier": {
       "label": "View Zapier Pricing",
       "url": "https://zapier.com/pricing",
