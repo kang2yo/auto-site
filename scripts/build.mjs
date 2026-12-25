@@ -99,6 +99,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
         <a href="/calculators/zapier-vs-make-vs-n8n/" class="${activeNav === "cost" ? "active" : ""}">Cost Calculator</a>
         <a href="/calculators/ai-workflow-token-cost/" class="${activeNav === "ai" ? "active" : ""}">AI Token Cost</a>
         <a href="/calculators/n8n-vps-sizing/" class="${activeNav === "vps" ? "active" : ""}">VPS Sizing</a>
+        <a href="/calculators/agency-margin/" class="${activeNav === "agency" ? "active" : ""}">Agency Margin</a>
         <a href="/calculators/polling-credit-estimator/" class="${activeNav === "polling" ? "active" : ""}">Polling Audit</a>
         <a href="/calculators/migration-roi/" class="${activeNav === "roi" ? "active" : ""}">Migration ROI</a>
         <a href="/guides/" class="${activeNav === "guides" ? "active" : ""}">Guides</a>
@@ -124,6 +125,7 @@ function layout({ title, description, routePath, activeNav = "", bodyHtml, jsonL
           <li><a href="/calculators/zapier-vs-make-vs-n8n/">Zapier vs Make vs n8n</a></li>
           <li><a href="/calculators/ai-workflow-token-cost/">AI Workflow Token Cost</a></li>
           <li><a href="/calculators/n8n-vps-sizing/">n8n VPS Sizing Estimator</a></li>
+          <li><a href="/calculators/agency-margin/">Agency Margin Calculator</a></li>
           <li><a href="/calculators/polling-credit-estimator/">Polling Credit Estimator</a></li>
           <li><a href="/calculators/migration-roi/">Migration ROI Calculator</a></li>
         </ul>
@@ -250,10 +252,16 @@ function buildHomePage() {
       <h2 style="margin-top:0;">Specialized Diagnostic Calculators &amp; Templates</h2>
       <div class="grid-2">
         <div class="card">
-          <span class="badge badge-green">New · Self-Hosting Infra</span>
+          <span class="badge badge-green">New · Agency Unit Economics</span>
+          <h3><a href="/calculators/agency-margin/" style="color:var(--text);">Agency Multi-Client Automation Margin Calculator</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Model retainer net profit, per-client COGS, support labor, and n8n SUL compliance across Zapier Team, Make.com Teams, n8n Cloud, and self-hosted VPS stacks.</p>
+          <a href="/calculators/agency-margin/" class="btn btn-green btn-sm">Open Agency Margin Tool &rarr;</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-green">Self-Hosting Infra</span>
           <h3><a href="/calculators/n8n-vps-sizing/" style="color:var(--text);">n8n Webhook Volume &amp; VPS Sizing Estimator</a></h3>
           <p style="color:var(--text-muted);font-size:0.94rem;">Size exact vCPU, RAM, NVMe log storage, PostgreSQL, and Redis queue workers—and compare live 2026 Hetzner, Hostinger, DigitalOcean, Railway, and n8n Cloud costs.</p>
-          <a href="/calculators/n8n-vps-sizing/" class="btn btn-green btn-sm">Open VPS Sizing Tool &rarr;</a>
+          <a href="/calculators/n8n-vps-sizing/" class="btn btn-secondary btn-sm">Open VPS Sizing Tool &rarr;</a>
         </div>
         <div class="card">
           <span class="badge badge-green">LLM + Platform</span>
@@ -267,20 +275,20 @@ function buildHomePage() {
           <p style="color:var(--text-muted);font-size:0.94rem;">Find out how many Make.com credits your 1-minute or 5-minute scheduled triggers burn on empty checks every month.</p>
           <a href="/calculators/polling-credit-estimator/" class="btn btn-secondary btn-sm">Open Estimator &rarr;</a>
         </div>
+      </div>
+      <div class="grid-2" style="margin-top:20px;">
         <div class="card">
           <span class="badge badge-green">Business Case</span>
           <h3><a href="/calculators/migration-roi/" style="color:var(--text);">Migration ROI &amp; Break-Even Calculator</a></h3>
           <p style="color:var(--text-muted);font-size:0.94rem;">Compare rebuild engineering hours against monthly invoice savings to see exact payback months before migrating off Zapier.</p>
           <a href="/calculators/migration-roi/" class="btn btn-secondary btn-sm">Open ROI Tool &rarr;</a>
         </div>
-      </div>
-      <div class="card" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
-        <div>
+        <div class="card">
           <span class="badge badge-slate">Copy &amp; Deploy</span>
-          <h3 style="margin:8px 0 4px;"><a href="/templates/" style="color:var(--text);">Free n8n JSON Templates, Docker Config &amp; Zapier Audit CSV</a></h3>
-          <p style="color:var(--text-muted);font-size:0.92rem;margin:0;">Copy production-ready n8n Global Error Alerter JSON, Docker Compose with auto log-pruning, and a Zapier Audit CSV sheet—no email gate.</p>
+          <h3><a href="/templates/" style="color:var(--text);">Free n8n JSON Templates, Docker Config &amp; Audit CSV</a></h3>
+          <p style="color:var(--text-muted);font-size:0.94rem;">Copy production-ready n8n Global Error Alerter JSON, Docker Compose with auto log-pruning, and a Zapier Audit CSV sheet—no email gate.</p>
+          <a href="/templates/" class="btn btn-primary btn-sm">Browse Templates &rarr;</a>
         </div>
-        <a href="/templates/" class="btn btn-primary btn-sm">Browse Templates &rarr;</a>
       </div>
     </div>
   </section>
@@ -392,7 +400,12 @@ function buildMainCalculatorPage() {
       </div>
 
       <h2>Next Steps After Running Your Numbers</h2>
-      <div class="grid-3">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Running Client Automation Retainers?</h3>
+          <p style="color:var(--text-muted);">Model multi-client agency net profit, support labor, per-client COGS, and n8n SUL compliance across Zapier Team, Make.com Teams, n8n Cloud, and VPS stacks.</p>
+          <a href="/calculators/agency-margin/" class="btn btn-secondary btn-sm">Open Agency Margin Calculator &rarr;</a>
+        </div>
         <div class="card">
           <h3>Planning to Self-Host n8n?</h3>
           <p style="color:var(--text-muted);">Size your exact vCPU, RAM, PostgreSQL, and Redis queue workers and compare live Hetzner, Hostinger, DigitalOcean, and Railway tiers.</p>
@@ -1393,6 +1406,399 @@ function buildVpsSizingPage() {
   writePage("/calculators/n8n-vps-sizing/", html);
 }
 
+function buildAgencyMarginPage() {
+  const faqs = [
+    {
+      q: "Can an automation agency legally host multiple clients on one self-hosted n8n Community Edition server?",
+      a: "Yes, under n8n's Sustainable Use License (SUL), agencies may build and run automations on their own server serving multiple clients and charge for setup, maintenance, and retainer services—provided clients only receive workflow outputs (emails, CRM updates, webhooks, reports) and are NOT given login credentials to access or edit the n8n builder interface. Selling direct client logins or white-labeling n8n requires an n8n Commercial or Enterprise license."
+    },
+    {
+      q: "Should an agency absorb platform subscriptions inside a flat retainer or have clients pay directly?",
+      a: "Client-owned pass-through accounts eliminate surprise overage liability and avoid credential ownership disputes when a client churns. Absorbing platform fees inside an all-inclusive retainer only makes financial sense when you control execution architecture tightly (for example on Make.com Teams with sub-team alerts or n8n Cloud/VPS) and include a contractual usage cap so one noisy client cannot erode your entire agency margin."
+    },
+    {
+      q: "How does Make.com Teams handle multiple clients compared to separate Make organizations?",
+      a: "On the Make.com Teams plan, your agency runs one master Organization with a centralized monthly credit pool and creates an isolated Sub-Team for each client. Scenarios, connections, and data stores stay separated per sub-team while you reuse shared scenario templates and assign granular roles (Admin, Member, Operator, Guest). Separate client organizations give clients direct billing ownership but add account-switching overhead past 5–10 retainers."
+    },
+    {
+      q: "Why does n8n Cloud often beat self-hosted n8n on net margin for small agencies?",
+      a: "Because a $6–$10/month VPS is only the hardware invoice. Maintaining Docker upgrades, PostgreSQL backups, SSL certificates, webhook monitoring, and credential hygiene across 5–10 clients realistically takes 2 to 3.5 hours per month. At $60/hour internal delivery cost, that equals $120–$210/month in hidden labor—often more than n8n Cloud Pro (€50–€145/mo). Self-hosting usually wins on true net profit above ~80,000–120,000 aggregate executions/month."
+    },
+    {
+      q: "What is a healthy net profit margin for a workflow automation retainer agency?",
+      a: "Well-structured automation retainer agencies typically target 65%–80% gross/net delivery margin after platform COGS, included LLM spend, and recurring support hours (before sales and general overhead). If delivery net margin falls below 55% on Zapier Team due to high task counts, migrating your highest-volume client workflows to Make.com Teams or n8n typically restores 15–22 percentage points of margin without raising client prices."
+    },
+    {
+      q: "How should agencies bill AI and LLM API token spend inside client retainers?",
+      a: "Never bundle uncapped flagship LLM usage (such as Claude Opus 5.6 or GPT-6.3 Astra) into a fixed monthly retainer without hard token limits or client-owned API keys. A single runaway agent loop can burn hundreds of dollars overnight. Either attach the client's own OpenAI/Anthropic/Gemini billing key (BYOK) or cap included LLM spend explicitly in the Statement of Work and model token accumulation with our AI Workflow Token Cost Calculator."
+    }
+  ];
+
+  const bodyHtml = `
+  <section class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> / Calculators / Agency Margin Calculator</div>
+      <div class="eyebrow"><span class="dot-green"></span> Verified 2026 Agency &amp; Team Pricing (${escHtml(VERIFIED_DATE)})</div>
+      <h1>Agency Multi-Client Automation Margin Calculator</h1>
+      <p class="lead">Model true retainer net profit, per-client COGS, support labor, and n8n Sustainable Use License (SUL) economics across Zapier Team, Make.com Teams, n8n Cloud, and self-hosted VPS stacks.</p>
+
+      <section id="agency-margin-calculator" class="card" aria-label="Agency Multi-Client Automation Margin Calculator">
+        <div class="calc-layout">
+          <div>
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ag-clients">Active Retainer Clients</label>
+                <span class="control-value" id="val-ag-clients">10 clients</span>
+              </div>
+              <input type="range" id="ag-clients" min="1" max="40" step="1" value="10">
+              <div class="control-hint">Number of recurring automation retainer accounts managed simultaneously.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ag-retainer">Monthly Retainer Fee / Client</label>
+                <span class="control-value" id="val-ag-retainer">$950 / mo</span>
+              </div>
+              <input type="range" id="ag-retainer" min="250" max="4000" step="50" value="950">
+              <div class="control-hint">Recurring monthly fee billed per client for monitoring, maintenance, and workflow ops.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ag-runs">Avg Monthly Runs / Client</label>
+                <span class="control-value" id="val-ag-runs">4,000 / client</span>
+              </div>
+              <input type="range" id="ag-runs" min="500" max="25000" step="500" value="4000">
+              <div class="control-hint">Average workflow executions triggered per client each month.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ag-steps">Avg Action Steps / Run</label>
+                <span class="control-value" id="val-ag-steps">7 actions</span>
+              </div>
+              <input type="range" id="ag-steps" min="2" max="20" step="1" value="7">
+              <div class="control-hint">Paid action steps per execution (Zapier bills per action; Make bills actions + trigger; n8n bills 1 exec).</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="ag-polling">Avg Empty Polls / Client / Mo</label>
+                <span class="control-value" id="val-ag-polling">1,500 polls</span>
+              </div>
+              <input type="range" id="ag-polling" min="0" max="20000" step="500" value="1500">
+              <div class="control-hint">Make.com charges 1 credit per empty polling check. Set to 0 if all client triggers use webhooks.</div>
+            </div>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="ag-support-hrs">Support Hrs/Cl</label>
+                <input type="number" id="ag-support-hrs" min="0" max="20" step="0.25" value="2">
+              </div>
+              <div class="control-group" style="margin-bottom:0;">
+                <label class="control-label" for="ag-hourly-cost">Labor Cost ($/hr)</label>
+                <input type="number" id="ag-hourly-cost" min="0" max="250" step="5" value="60">
+              </div>
+            </div>
+            <div class="control-hint" style="margin-bottom:14px;">Internal engineer/contractor cost per hour for monthly client tweaks, error triage, and calls.</div>
+
+            <div class="control-group">
+              <label class="control-label" for="ag-llm-spend">Included LLM / API Spend / Client ($/mo)</label>
+              <input type="number" id="ag-llm-spend" min="0" max="1000" step="5" value="25">
+              <div class="control-hint">OpenAI, Claude, or Gemini API spend absorbed inside the retainer (or $0 if client supplies BYOK).</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Platform Billing Cycle</span></div>
+              <div class="segmented">
+                <button type="button" data-ag-billing="annual" class="active">Annual (Discounted)</button>
+                <button type="button" data-ag-billing="monthly">Month-to-Month</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Who Pays Platform Subscriptions?</span></div>
+              <div class="segmented">
+                <button type="button" data-ag-payer="agency" class="active">Agency Absorbs</button>
+                <button type="button" data-ag-payer="client">Client Pass-Through</button>
+              </div>
+            </div>
+
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-label"><span>Self-Hosted n8n Isolation Model</span></div>
+              <div class="segmented">
+                <button type="button" data-ag-isolation="shared" class="active">Shared Server (Outputs)</button>
+                <button type="button" data-ag-isolation="dedicated">Dedicated VPS / Client</button>
+              </div>
+              <div class="control-hint">Shared server is SUL-compliant only when clients do not log into the n8n builder.</div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="ag-copy-link" class="btn btn-secondary btn-sm">Copy Scenario URL</button>
+              <button type="button" id="ag-copy-summary" class="btn btn-primary btn-sm">Copy P&amp;L Summary</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="savings-banner">
+              <div>
+                <div class="savings-title" id="ag-top-label">Highest Net Profit Stack</div>
+                <div class="savings-amount" id="ag-top-profit">$7,893 / mo (83.1% margin)</div>
+                <div class="savings-sub" id="ag-top-sub">Adjust retainer and workload sliders to compare agency unit economics across live 2026 tiers.</div>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:16px;">
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Monthly Revenue</div>
+                <div class="price-figure" style="font-size:1.28rem;" id="ag-kpi-rev">$9,500</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Aggregate Runs</div>
+                <div class="price-figure" style="font-size:1.2rem;" id="ag-kpi-volume">40,000 runs</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Top Net Margin</div>
+                <div class="price-figure" style="font-size:1.28rem;" id="ag-kpi-margin">83.1%</div>
+              </div>
+              <div class="platform-card" style="padding:12px;">
+                <div class="control-hint" style="margin:0;">Best Profit / Client</div>
+                <div class="price-figure" style="font-size:1.28rem;" id="ag-kpi-perclient">$789</div>
+              </div>
+            </div>
+
+            <div id="ag-sul-callout" class="callout callout-amber" style="margin:0 0 18px;font-size:0.88rem;"></div>
+
+            <div class="grid-2" id="ag-cards"></div>
+
+            <div class="bar-chart">
+              <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:12px;">Monthly Agency Net Profit Comparison (USD)</div>
+              <div id="ag-bars"></div>
+            </div>
+
+            <h3 style="margin:22px 0 10px;font-size:1rem;">Full Monthly Agency P&amp;L Breakdown</h3>
+            <div class="table-wrap" style="margin-top:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stack</th>
+                    <th class="num">Platform COGS</th>
+                    <th class="num">LLM COGS</th>
+                    <th class="num">Delivery Labor</th>
+                    <th class="num">Net Profit/Mo</th>
+                    <th class="num">Net Margin</th>
+                    <th class="num">Annual Net</th>
+                  </tr>
+                </thead>
+                <tbody id="ag-table-body"></tbody>
+              </table>
+            </div>
+
+            <details style="margin-top:14px;">
+              <summary>Show Exact Agency P&amp;L &amp; Overhead Formulas</summary>
+              <div id="ag-math" style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);"></div>
+              <p class="control-hint">All vendor tiers and license rules verified ${escHtml(VERIFIED_DATE)}. <a href="/methodology/">Read full methodology &rarr;</a></p>
+            </details>
+
+            <p class="disclosure-note">Independent benchmark. Some outbound links (such as Make.com) are partner links at zero extra cost to you (<a href="/disclosure/">Disclosure</a>).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:16px;">
+    <div class="container-narrow">
+      <h2 style="margin-top:0;">Multi-Client Agency Architecture Matrix (Verified December 2026)</h2>
+      <p>Freelancers and boutique RevOps agencies rarely go broke because of initial build fees—they lose margin in Month 4 when a handful of high-volume client workflows silently push a pooled workspace into an expensive task or credit bracket, or when ad-hoc server debugging consumes unbilled senior engineering hours. Before setting retainer pricing, map how each platform isolates client credentials, pools usage, and constrains agency reselling.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Delivery Stack</th>
+              <th>Multi-Client Isolation</th>
+              <th>Billing Unit</th>
+              <th>Published Entry Team Tier</th>
+              <th>Hidden Margin Trap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Zapier Team</strong></td>
+              <td>Shared workspace folders &amp; connections (up to 25 users)</td>
+              <td class="num">Tasks</td>
+              <td class="num">$69/mo annual (2k tasks)</td>
+              <td>Linear action-step scaling; 10 clients with 7-step flows quickly hit $1,199–$2,299/mo</td>
+            </tr>
+            <tr>
+              <td><strong>Make.com Teams</strong></td>
+              <td>1 master Organization + isolated Sub-Teams per client</td>
+              <td class="num">Credits</td>
+              <td class="num">$38/mo annual (10k credits)</td>
+              <td>Shared credit pool: one client's 1-min polling leak can drain credits for all clients</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Cloud Pro</strong></td>
+              <td>Shared Projects (3+ on Pro) + unlimited users</td>
+              <td class="num">Executions</td>
+              <td class="num">€50/mo annual (~$54 · 10k execs)</td>
+              <td>Above 50k runs/mo requires Enterprise quote; shared org needs clean credential naming</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Self-Hosted (Shared)</strong></td>
+              <td>Agency backend VPS (outputs only — no client logins)</td>
+              <td class="num">VPS + Ops</td>
+              <td class="num">~$6.47/mo (Hetzner CX23)</td>
+              <td>DevOps labor (1.5h + 0.15h/client) can cost more than n8n Cloud below 50k runs</td>
+            </tr>
+            <tr>
+              <td><strong>n8n Self-Hosted (Dedicated)</strong></td>
+              <td>1 isolated VPS &amp; Postgres DB per client</td>
+              <td class="num">N &times; VPS + Ops</td>
+              <td class="num">~$6.47/client + 0.35h/client</td>
+              <td>Patching, backups, and TLS renewals multiply linearly across 15+ standalone servers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>n8n Sustainable Use License (SUL): What Agencies Can and Cannot Do</h2>
+      <p>The single biggest compliance misconception among automation agencies in 2026 is assuming "self-hosted n8n is MIT open source, so we can resell white-labeled client portals." It is not. n8n Community Edition is governed by the <strong>Sustainable Use License (SUL)</strong>. Violating SUL creates legal exposure right when your agency grows large enough to attract enterprise buyers. Here is the exact boundary verified against n8n's published licensing rules:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agency Operating Pattern</th>
+              <th>Permitted Under Free SUL?</th>
+              <th>Operational Requirement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Build &amp; run workflows for multiple clients on your agency's own VPS and charge retainer fees</td>
+              <td><strong>Yes</strong></td>
+              <td>Clients receive <em>outcomes</em> (CRM syncs, alerts, reports), never builder logins</td>
+            </tr>
+            <tr>
+              <td>Deploy self-hosted n8n onto a server owned and paid for by the client</td>
+              <td><strong>Yes</strong></td>
+              <td>Used strictly for that client's internal business purposes; client staff may log in</td>
+            </tr>
+            <tr>
+              <td>Use n8n as a hidden backend behind a custom client dashboard or internal SaaS</td>
+              <td><strong>Yes</strong></td>
+              <td>End users never access or configure the n8n workflow editor directly</td>
+            </tr>
+            <tr>
+              <td>Give external clients logins to your agency's shared n8n server to edit or build flows</td>
+              <td><strong>No</strong></td>
+              <td>Requires an n8n Commercial / Embed / Enterprise agreement</td>
+            </tr>
+            <tr>
+              <td>Resell hosted multi-tenant n8n access or strip n8n branding (white-labeling)</td>
+              <td><strong>No</strong></td>
+              <td>Prohibited under SUL; contact n8n licensing or deploy dedicated client-owned servers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>If your agency pitch includes <em>"clients can log in anytime to inspect logs or tweak workflows themselves,"</em> you have three fully compliant architectures: put each client on their own <strong>Make.com Teams Sub-Team</strong> (with restricted Operator/Guest roles), put each client on their own <strong>n8n Cloud</strong> account, or deploy a <strong>dedicated self-hosted n8n VPS owned by the client</strong> (use our <a href="/calculators/n8n-vps-sizing/">n8n VPS Sizing Estimator</a> to spec each server cleanly).</p>
+
+      <h2>3 Worked Agency P&amp;L Models (Exact December 2026 Math)</h2>
+      <p>To illustrate how billing units and hidden maintenance labor reshape real agency margins as client count scales, all three benchmarks below use the exact same formulas as the interactive calculator above (annual billing, agency absorbs platform &amp; LLM COGS, shared agency n8n backend using Hetzner EU CX tiers at ${pricing.eurToUsd} USD/EUR).</p>
+
+      <h3>Model A — Solo Automation Freelancer (5 Clients &times; $650/mo = $3,250/mo)</h3>
+      <ul>
+        <li><strong>Assumptions:</strong> 2,000 runs/client/mo, 6 actions/run, 1,000 empty polls/client, 1.5 support hrs/client at $50/hr ($375 base labor), $15/client LLM spend ($75 total).</li>
+        <li><strong>Aggregate Usage:</strong> 60,000 Zapier tasks &middot; 75,000 Make.com credits &middot; 10,000 n8n executions.</li>
+        <li><strong>Zapier Team (100k tier, $699/mo):</strong> $3,250 &minus; $699 &minus; $75 &minus; $375 = <strong>$2,101.00/mo net profit (64.6% margin)</strong>.</li>
+        <li><strong>Make.com Teams (150k tier, $325/mo):</strong> $3,250 &minus; $325 &minus; $75 &minus; $375 = <strong>$2,475.00/mo net profit (76.2% margin)</strong> — +$4,488/yr over Zapier with isolated client sub-teams.</li>
+        <li><strong>n8n Cloud Pro (10k tier, €50 = $54.00/mo):</strong> $3,250 &minus; $54 &minus; $75 &minus; $375 = <strong>$2,746.00/mo net profit (84.5% margin)</strong> — <em>highest true net profit</em> at solo scale.</li>
+        <li><strong>n8n Self-Hosted (Shared CX23, $6.47/mo + 2.25 hrs ops = $112.50):</strong> $3,250 &minus; $6.47 &minus; $75 &minus; $375 &minus; $112.50 = <strong>$2,681.03/mo net profit (82.5% margin)</strong>. Self-hosting actually earns $64.97/mo <em>less</em> than n8n Cloud once honest server admin hours are counted.</li>
+      </ul>
+
+      <h3>Model B — Boutique Automation Agency (10 Clients &times; $950/mo = $9,500/mo)</h3>
+      <ul>
+        <li><strong>Assumptions:</strong> 4,000 runs/client/mo, 7 actions/run, 1,500 empty polls/client, 2.0 support hrs/client at $60/hr ($1,200 base labor), $25/client LLM spend ($250 total). <em>Matches the calculator's default state.</em></li>
+        <li><strong>Aggregate Usage:</strong> 280,000 Zapier tasks &middot; 335,000 Make.com credits &middot; 40,000 n8n executions.</li>
+        <li><strong>Zapier Team (500k tier, $2,299/mo):</strong> $9,500 &minus; $2,299 &minus; $250 &minus; $1,200 = <strong>$5,751.00/mo net profit (60.5% margin)</strong>. Platform COGS alone consumes 24.2% of top-line revenue.</li>
+        <li><strong>Make.com Teams (400k tier, $690/mo):</strong> $9,500 &minus; $690 &minus; $250 &minus; $1,200 = <strong>$7,360.00/mo net profit (77.5% margin)</strong> — unlocks <strong>+$19,308/year</strong> in net profit over Zapier Team with zero Linux maintenance.</li>
+        <li><strong>n8n Cloud Pro (50k tier, €145 = $156.60/mo):</strong> $9,500 &minus; $156.60 &minus; $250 &minus; $1,200 = <strong>$7,893.40/mo net profit (83.1% margin)</strong> — edges out self-hosted by $33.11/mo because 3.0 hrs of server ops costs $180/mo.</li>
+        <li><strong>n8n Self-Hosted (Shared CX33, $9.71/mo + 3.0 hrs ops = $180.00):</strong> $9,500 &minus; $9.71 &minus; $250 &minus; $1,200 &minus; $180 = <strong>$7,860.29/mo net profit (82.7% margin)</strong>.</li>
+      </ul>
+
+      <h3>Model C — High-Volume RevOps Retainer Shop (25 Clients &times; $1,200/mo = $30,000/mo)</h3>
+      <ul>
+        <li><strong>Assumptions:</strong> 6,000 runs/client/mo, 10 actions/run, 2,000 empty polls/client, 2.5 support hrs/client at $75/hr ($4,687.50 base labor), $40/client LLM spend ($1,000 total).</li>
+        <li><strong>Aggregate Usage:</strong> 1,500,000 Zapier tasks &middot; 1,700,000 Make.com credits &middot; 150,000 n8n executions.</li>
+        <li><strong>Zapier Team (Enterprise est., $6,897.00/mo):</strong> $30,000 &minus; $6,897 &minus; $1,000 &minus; $4,687.50 = <strong>$17,415.50/mo net profit (58.1% margin)</strong>.</li>
+        <li><strong>Make.com Teams (Enterprise est., $2,656.25/mo):</strong> $30,000 &minus; $2,656.25 &minus; $1,000 &minus; $4,687.50 = <strong>$21,656.25/mo net profit (72.2% margin)</strong> — <strong>+$50,889/year</strong> net profit lift over Zapier.</li>
+        <li><strong>n8n Cloud (Enterprise est., $469.80/mo):</strong> $30,000 &minus; $469.80 &minus; $1,000 &minus; $4,687.50 = <strong>$23,842.70/mo net profit (79.5% margin)</strong>.</li>
+        <li><strong>n8n Self-Hosted (Shared CX43, $17.81/mo + 5.25 hrs ops = $393.75):</strong> $30,000 &minus; $17.81 &minus; $1,000 &minus; $4,687.50 &minus; $393.75 = <strong>$23,900.94/mo net profit (79.7% margin)</strong> — self-hosting crosses over into #1 net profit once aggregate execution volume passes ~100,000+ runs/month and amortizes DevOps labor across 20+ clients.</li>
+      </ul>
+
+      <h2>4 Retainer Margin Protections Every Automation Agency Needs</h2>
+      <ul>
+        <li><strong>Put explicit monthly run/credit caps in every Statement of Work:</strong> If you absorb platform costs inside a $950/month retainer, stipulate an included allowance (for example, up to 5,000 runs or 40,000 Make credits/month) and define an overage pass-through clause. Otherwise, one client's Black Friday traffic spike or CRM bulk import can wipe out your quarterly margin.</li>
+        <li><strong>Audit client polling triggers before quoting a fixed retainer:</strong> A single legacy scenario polling Google Sheets or Gmail every 1 minute burns 43,200 Make.com credits/month on empty checks—nearly an entire 40k tier for one trigger. Run prospective client workspaces through our <a href="/calculators/polling-credit-estimator/">Polling Credit Estimator</a> during discovery so you price the cleanup as a paid onboarding sprint.</li>
+        <li><strong>Default to Client-Owned BYOK for LLM APIs:</strong> Platform executions are predictable; agentic LLM token spend is not. Multi-turn tool-calling agents accumulate context quadratically across turns. Attach the client's own OpenAI, Anthropic, or Google Gemini API key or cap token spend explicitly using our <a href="/calculators/ai-workflow-token-cost/">AI Workflow Token Cost Calculator</a>.</li>
+        <li><strong>Know when Client Pass-Through beats All-Inclusive Hosting:</strong> For regulated industries (healthcare, finance, legal) or enterprise clients who demand clean offboarding, always set up client-owned accounts (or dedicated client-owned VPS instances) and bill purely for retainer management. You sacrifice zero real profit while eliminating data-custody liability and awkward account transfers if a client pauses.</li>
+      </ul>
+
+      <div class="card" style="margin:32px 0;">
+        <h3 style="margin-top:0;">Compare Agency-Ready Platforms &amp; Starter Blueprints</h3>
+        <p style="color:var(--text-muted);margin-top:0;">Ready to standardize your client delivery stack? Compare verified agency platforms or copy our production n8n error-handling and Docker templates.</p>
+        <div class="btn-row">
+          ${renderLinkButton("make", "btn btn-green")}
+          ${renderLinkButton("n8nCloud", "btn btn-secondary")}
+          ${renderLinkButton("hostingerVps", "btn btn-secondary")}
+          <a href="/templates/" class="btn btn-secondary">Get Free Agency Templates &rarr;</a>
+        </div>
+        <p class="disclosure-note">Editorial independence guaranteed. See our <a href="/methodology/">Methodology</a> and <a href="/disclosure/">Disclosure</a>.</p>
+      </div>
+
+      <section>
+        <h2>Frequently Asked Questions</h2>
+        ${faqs.map((f) => `<details><summary>${escHtml(f.q)}</summary><p style="margin:10px 0 0;color:var(--text-muted);">${escHtml(f.a)}</p></details>`).join("")}
+      </section>
+    </div>
+  </section>`;
+
+  const html = layout({
+    title: "Agency Multi-Client Automation Margin Calculator (2026)",
+    description: "Interactive 2026 retainer margin calculator for workflow automation agencies and freelancers. Compare net profit, per-client COGS, support labor, and n8n SUL rules across Zapier Team, Make.com Teams, n8n Cloud, and VPS.",
+    routePath: "/calculators/agency-margin/",
+    activeNav: "agency",
+    bodyHtml,
+    includeCalcData: true,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Agency Multi-Client Automation Margin Calculator",
+        "url": `${SITE_URL}/calculators/agency-margin/`,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((f) => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": { "@type": "Answer", "text": f.a }
+        }))
+      }
+    ]
+  });
+
+  writePage("/calculators/agency-margin/", html);
+}
+
 function buildGuidesIndex() {
   const bodyHtml = `
   <section class="hero">
@@ -1569,12 +1975,14 @@ function buildTrustPages() {
             <li><strong>n8n Self-Hosted VPS:</strong> Flat infrastructure estimate for a 2 vCPU / 4 GB RAM VPS ($6/mo) scaling to 4 vCPU / 8 GB ($14/mo) and queue-mode clusters ($36/mo). Does not include engineering maintenance hours (use our <a href="/calculators/migration-roi/">Migration ROI Calculator</a> to factor in labor).</li>
             <li><strong>AI Agent &amp; Multi-Turn LLM Tokens:</strong> For a workflow with <code>L</code> turns, static system prompt <code>S</code>, fresh input <code>I</code>, and output <code>O</code> per turn, total input per run equals <code>L &times; (S + I) + [L(L &minus; 1) / 2] &times; (I + O)</code> to model stateless conversation history accumulation. With Prompt Caching enabled, repeated in-run prefix turns plus 70% of Turn-1 system prompt tokens are billed at each provider's verified cached-read rate (90%–95% discount). Batch API applies the published 50% asynchronous discount.</li>
             <li><strong>n8n VPS &amp; Queue-Mode Sizing:</strong> Peak RAM sums OS/Docker overhead (0.65 GB), n8n main/worker bases, peak concurrent execution memory (45 MB light / 110 MB medium / 260 MB heavy), PostgreSQL buffers, and Redis queue memory (when peak concurrency &ge; 15, runs &ge; 80,000/mo, or heavy concurrency &ge; 8), multiplied by a 1.35&times; V8 OOM safety factor. Disk retention models <code>(Runs / 30) &times; Retention Days &times; Payload KB &times; 1.6</code> PostgreSQL index/WAL overhead. Railway estimates apply live usage rates ($10/GB resident RAM, $20/active vCPU, $0.15/GB storage) against Hobby ($5) and Pro ($20) credit floors.</li>
+            <li><strong>Agency Multi-Client Margin Model:</strong> Computes monthly net profit as <code>(Clients &times; Retainer) &minus; Platform COGS &minus; Absorbed LLM Spend &minus; (Clients &times; Support Hrs + Infra Ops Hrs) &times; Hourly Labor Cost</code>. Self-hosted n8n adds honest DevOps maintenance overhead of <code>1.5 + 0.15 &times; Clients</code> hrs/mo for a shared outputs-only agency server (SUL-compliant) or <code>0.35 &times; Clients</code> hrs/mo for dedicated client VPS isolation. Workloads exceeding top published self-serve caps (500k Zapier tasks, 800k Make Teams credits, 50k n8n Cloud executions) scale linearly from the top tier rate and are tagged as Enterprise estimates.</li>
           </ul>
           <h2>Official Sources Audited</h2>
           <ul>
             <li><a href="${escHtml(pricing.sources.zapier)}" target="_blank" rel="noopener noreferrer">Zapier Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.make)}" target="_blank" rel="noopener noreferrer">Make.com Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.n8n)}" target="_blank" rel="noopener noreferrer">n8n Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.n8nLicense)}" target="_blank" rel="noopener noreferrer">n8n Sustainable Use License (SUL) Documentation</a></li>
             <li><a href="${escHtml(pricing.sources.openai)}" target="_blank" rel="noopener noreferrer">OpenAI API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.anthropic)}" target="_blank" rel="noopener noreferrer">Anthropic Claude API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.gemini)}" target="_blank" rel="noopener noreferrer">Google Gemini API Official Pricing</a></li>
@@ -1676,6 +2084,7 @@ buildHomePage();
 buildMainCalculatorPage();
 buildAiWorkflowCostPage();
 buildVpsSizingPage();
+buildAgencyMarginPage();
 buildPollingEstimatorPage();
 buildMigrationRoiPage();
 buildGuidesIndex();

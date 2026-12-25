@@ -6,7 +6,7 @@
 - [x] Migration ROI & Break-Even Calculator (`/calculators/migration-roi/`)
 - [x] AI Agent & LLM Token Cost inside Workflows Calculator (`/calculators/ai-workflow-token-cost/`)
 - [x] Webhook Volume & VPS Sizing Estimator (`/calculators/n8n-vps-sizing/`)
-- [ ] Agency Multi-Client Automation Margin Calculator (Markup & per-client cost breakdown for automation freelancers)
+- [x] Agency Multi-Client Automation Margin Calculator (Markup & per-client cost breakdown for automation freelancers)
 
 ## Priority 2 — High-Intent Commercial Guides & Benchmarks
 - [x] Zapier vs Make vs n8n Pricing in 2026: Tasks vs Credits vs Executions (`/guides/zapier-vs-make-vs-n8n-pricing-2026/`)

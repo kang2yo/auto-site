@@ -1196,6 +1196,496 @@
   }
 
   /* ------------------------------------------------------------------
+   * 4C. Agency Multi-Client Automation Margin Calculator
+   * ------------------------------------------------------------------ */
+  function initAgencyMarginCalculator() {
+    const root = document.getElementById("agency-margin-calculator");
+    if (!root || !window.STACKLEDGER_PRICING || !window.STACKLEDGER_PRICING.vpsProviders) return;
+
+    const P = window.STACKLEDGER_PRICING;
+    const L = window.STACKLEDGER_LINKS || {};
+    const hetzTiers = P.vpsProviders.hetzner.tiers;
+
+    const clientsEl = document.getElementById("ag-clients");
+    const retainerEl = document.getElementById("ag-retainer");
+    const runsEl = document.getElementById("ag-runs");
+    const stepsEl = document.getElementById("ag-steps");
+    const pollingEl = document.getElementById("ag-polling");
+    const supportHrsEl = document.getElementById("ag-support-hrs");
+    const hourlyCostEl = document.getElementById("ag-hourly-cost");
+    const llmSpendEl = document.getElementById("ag-llm-spend");
+    const billingBtns = root.querySelectorAll("[data-ag-billing]");
+    const payerBtns = root.querySelectorAll("[data-ag-payer]");
+    const isolationBtns = root.querySelectorAll("[data-ag-isolation]");
+    const copyLinkBtn = document.getElementById("ag-copy-link");
+    const copySummaryBtn = document.getElementById("ag-copy-summary");
+
+    const fmtSignedMoney = (n) => {
+      if (!Number.isFinite(n)) return "Custom";
+      const abs = Math.abs(n);
+      const formatted = "$" + abs.toLocaleString("en-US", { minimumFractionDigits: abs < 100 ? 2 : 0, maximumFractionDigits: abs < 100 ? 2 : 0 });
+      return n < 0 ? "-" + formatted : formatted;
+    };
+
+    const fmtExactMoney = (n) => {
+      if (!Number.isFinite(n)) return "Custom";
+      const abs = Math.abs(n);
+      const formatted = "$" + abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n < 0 ? "-" + formatted : formatted;
+    };
+
+    function estimateScaledTier(tiers, usage, unitKey, rateKey) {
+      for (const tier of tiers) {
+        if (usage <= tier[unitKey]) {
+          return { tier, cost: tier[rateKey], custom: false };
+        }
+      }
+      const top = tiers[tiers.length - 1];
+      const cost = (usage / top[unitKey]) * top[rateKey];
+      return { tier: top, cost, custom: true };
+    }
+
+    function pickHetznerForRuns(monthlyRuns) {
+      // Maps aggregate monthly runs to Hetzner Cloud EU CX tiers (verified Dec 2026)
+      if (monthlyRuns <= 20000) return { tier: hetzTiers[0], count: 1, eur: hetzTiers[0].monthlyEur };
+      if (monthlyRuns <= 100000) return { tier: hetzTiers[1], count: 1, eur: hetzTiers[1].monthlyEur };
+      if (monthlyRuns <= 350000) return { tier: hetzTiers[2], count: 1, eur: hetzTiers[2].monthlyEur };
+      const count = Math.max(1, Math.ceil(monthlyRuns / 1000000));
+      return { tier: hetzTiers[3], count, eur: hetzTiers[3].monthlyEur * count };
+    }
+
+    const state = {
+      clients: 10,
+      retainer: 950,
+      runs: 4000,
+      steps: 7,
+      polling: 1500,
+      supportHrs: 2.0,
+      hourlyCost: 60,
+      llmSpend: 25,
+      billing: "annual",
+      payer: "agency",
+      isolation: "shared"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("clients")) state.clients = Math.min(40, Math.max(1, Number(params.get("clients")) || 10));
+    if (params.has("retainer")) state.retainer = Math.min(4000, Math.max(250, Number(params.get("retainer")) || 950));
+    if (params.has("runs")) state.runs = Math.min(25000, Math.max(500, Number(params.get("runs")) || 4000));
+    if (params.has("steps")) state.steps = Math.min(20, Math.max(2, Number(params.get("steps")) || 7));
+    if (params.has("polling")) state.polling = Math.min(20000, Math.max(0, Number(params.get("polling")) || 1500));
+    if (params.has("shrs")) state.supportHrs = Math.min(20, Math.max(0, Number(params.get("shrs")) || 0));
+    if (params.has("rate")) state.hourlyCost = Math.min(250, Math.max(0, Number(params.get("rate")) || 0));
+    if (params.has("llm")) state.llmSpend = Math.min(1000, Math.max(0, Number(params.get("llm")) || 0));
+    if (params.get("billing") === "monthly") state.billing = "monthly";
+    if (params.get("payer") === "client") state.payer = "client";
+    if (params.get("iso") === "dedicated") state.isolation = "dedicated";
+
+    clientsEl.value = state.clients;
+    retainerEl.value = state.retainer;
+    runsEl.value = state.runs;
+    stepsEl.value = state.steps;
+    pollingEl.value = state.polling;
+    supportHrsEl.value = state.supportHrs;
+    hourlyCostEl.value = state.hourlyCost;
+    llmSpendEl.value = state.llmSpend;
+
+    let latestSummaryText = "";
+
+    function syncButtons() {
+      billingBtns.forEach((b) => b.classList.toggle("active", b.dataset.agBilling === state.billing));
+      payerBtns.forEach((b) => b.classList.toggle("active", b.dataset.agPayer === state.payer));
+      isolationBtns.forEach((b) => b.classList.toggle("active", b.dataset.agIsolation === state.isolation));
+    }
+
+    function compute() {
+      const { clients, retainer, runs, steps, polling, supportHrs, hourlyCost, llmSpend, billing, payer, isolation } = state;
+      const isAnnual = billing === "annual";
+      const rateKey = isAnnual ? "annual" : "monthly";
+      const eurRateKey = isAnnual ? "annualEur" : "monthlyEur";
+      const agencyAbsorbs = payer === "agency";
+
+      const grossRevenue = clients * retainer;
+      const totalRuns = clients * runs;
+      const clientZapTasks = runs * steps;
+      const totalZapTasks = clients * clientZapTasks;
+      const clientMakeCredits = runs * (steps + 1) + polling;
+      const totalMakeCredits = clients * clientMakeCredits;
+
+      const baseSupportHours = clients * supportHrs;
+      const baseSupportLabor = baseSupportHours * hourlyCost;
+      const totalLlmSpend = clients * llmSpend;
+      const agencyLlmCost = agencyAbsorbs ? totalLlmSpend : 0;
+
+      // 1. Zapier
+      let zapPlatformTotal = 0;
+      let zapPlanNote = "";
+      let zapCustom = false;
+      if (agencyAbsorbs) {
+        const z = estimateScaledTier(P.zapier.plans.team.tiers, totalZapTasks, "tasks", rateKey);
+        zapPlatformTotal = z.cost;
+        zapCustom = z.custom;
+        zapPlanNote = z.custom
+          ? `Team Enterprise est. (${fmtNum(totalZapTasks)} tasks)`
+          : `Team (${fmtNum(z.tier.tasks)} tasks pooled)`;
+      } else {
+        const z = clientZapTasks <= P.zapier.freeLimit
+          ? { cost: 0, tier: { tasks: P.zapier.freeLimit }, custom: false }
+          : estimateScaledTier(P.zapier.plans.solo.tiers, clientZapTasks, "tasks", rateKey);
+        zapPlatformTotal = z.cost * clients;
+        zapCustom = z.custom;
+        zapPlanNote = z.cost === 0
+          ? "Client Free tier ($0/client)"
+          : `Client Pro (${fmtMoney(z.cost)}/client · ${fmtNum(z.tier.tasks)} tasks${z.custom ? "+" : ""})`;
+      }
+
+      // 2. Make.com
+      let makePlatformTotal = 0;
+      let makePlanNote = "";
+      let makeCustom = false;
+      if (agencyAbsorbs) {
+        const m = estimateScaledTier(P.make.plans.team.tiers, totalMakeCredits, "credits", rateKey);
+        makePlatformTotal = m.cost;
+        makeCustom = m.custom;
+        makePlanNote = m.custom
+          ? `Teams Enterprise est. (${fmtNum(totalMakeCredits)} credits)`
+          : `Teams (${fmtNum(m.tier.credits)} credits · ${clients} sub-teams)`;
+      } else {
+        const makePlanKey = clientMakeCredits > 300000 ? "pro" : "solo";
+        const m = clientMakeCredits <= P.make.freeLimit
+          ? { cost: 0, tier: { credits: P.make.freeLimit }, custom: false }
+          : estimateScaledTier(P.make.plans[makePlanKey].tiers, clientMakeCredits, "credits", rateKey);
+        makePlatformTotal = m.cost * clients;
+        makeCustom = m.custom;
+        makePlanNote = m.cost === 0
+          ? "Client Free tier ($0/client)"
+          : `Client ${P.make.plans[makePlanKey].label} (${fmtMoney(m.cost)}/client · ${fmtNum(m.tier.credits)} cr${m.custom ? "+" : ""})`;
+      }
+
+      // 3. n8n Cloud
+      let n8nCloudTotal = 0;
+      let n8nCloudNote = "";
+      let n8nCloudCustom = false;
+      if (agencyAbsorbs) {
+        const n = estimateScaledTier(P.n8nCloud.tiers, totalRuns, "executions", eurRateKey);
+        n8nCloudTotal = n.cost * P.eurToUsd;
+        n8nCloudCustom = n.custom;
+        n8nCloudNote = n.custom
+          ? `Pro/Enterprise est. (${fmtNum(totalRuns)} execs)`
+          : `${n.tier.label} (€${n.tier[eurRateKey]}/mo · ${fmtNum(n.tier.executions)} execs)`;
+      } else {
+        const n = estimateScaledTier(P.n8nCloud.tiers, runs, "executions", eurRateKey);
+        const perClientUsd = n.cost * P.eurToUsd;
+        n8nCloudTotal = perClientUsd * clients;
+        n8nCloudCustom = n.custom;
+        n8nCloudNote = `Client ${n.tier.label} (${fmtMoney(perClientUsd)}/client · ${fmtNum(n.tier.executions)} execs${n.custom ? "+" : ""})`;
+      }
+
+      // 4. n8n Self-Hosted (Hetzner EU CX baseline + honest DevOps/patching labor)
+      let vpsPlatformTotal = 0;
+      let vpsInfraHours = 0;
+      let vpsPlanNote = "";
+      if (isolation === "shared") {
+        const h = pickHetznerForRuns(totalRuns);
+        vpsPlatformTotal = h.eur * P.eurToUsd;
+        vpsInfraHours = 1.5 + 0.15 * clients;
+        vpsPlanNote = `1× Hetzner ${h.tier.label}${h.count > 1 ? ` (×${h.count})` : ""} (${h.tier.vcpu * h.count} vCPU / ${h.tier.ramGb * h.count} GB) · +${vpsInfraHours.toFixed(1)}h ops`;
+      } else {
+        const h = pickHetznerForRuns(runs);
+        const perClientVps = h.eur * P.eurToUsd;
+        vpsPlatformTotal = perClientVps * clients;
+        vpsInfraHours = 0.35 * clients;
+        vpsPlanNote = `${clients}× Hetzner ${h.tier.label} (${fmtMoney(perClientVps)}/client) · +${vpsInfraHours.toFixed(1)}h ops`;
+      }
+      const vpsInfraLabor = vpsInfraHours * hourlyCost;
+
+      const stacks = [
+        {
+          id: "zapier",
+          name: "Zapier Team",
+          platformTotal: zapPlatformTotal,
+          infraHours: 0,
+          infraLabor: 0,
+          custom: zapCustom,
+          plan: zapPlanNote,
+          usageLabel: `${fmtNum(totalZapTasks)} tasks/mo`,
+          cta: L.zapier
+        },
+        {
+          id: "make",
+          name: "Make.com Teams",
+          platformTotal: makePlatformTotal,
+          infraHours: 0,
+          infraLabor: 0,
+          custom: makeCustom,
+          plan: makePlanNote,
+          usageLabel: `${fmtNum(totalMakeCredits)} credits/mo`,
+          cta: L.make
+        },
+        {
+          id: "n8nCloud",
+          name: "n8n Cloud",
+          platformTotal: n8nCloudTotal,
+          infraHours: 0,
+          infraLabor: 0,
+          custom: n8nCloudCustom,
+          plan: n8nCloudNote,
+          usageLabel: `${fmtNum(totalRuns)} execs/mo`,
+          cta: L.n8nCloud
+        },
+        {
+          id: "n8nVps",
+          name: isolation === "shared" ? "n8n Self-Hosted (Shared)" : "n8n Self-Hosted (Per-Client)",
+          platformTotal: vpsPlatformTotal,
+          infraHours: vpsInfraHours,
+          infraLabor: vpsInfraLabor,
+          custom: false,
+          plan: vpsPlanNote,
+          usageLabel: `Unlimited* (${fmtNum(totalRuns)} runs)`,
+          cta: L.hetzner || L.hostingerVps
+        }
+      ].map((s) => {
+        const agencyPlatformCost = agencyAbsorbs ? s.platformTotal : 0;
+        const clientDirectToolCost = agencyAbsorbs ? 0 : (s.platformTotal + totalLlmSpend) / clients;
+        const totalHours = baseSupportHours + s.infraHours;
+        const totalLabor = baseSupportLabor + s.infraLabor;
+        const totalAgencyCost = agencyPlatformCost + agencyLlmCost + totalLabor;
+        const netProfit = grossRevenue - totalAgencyCost;
+        const netMarginPct = grossRevenue > 0 ? (netProfit / grossRevenue) * 100 : 0;
+        const profitPerClient = netProfit / clients;
+        const effectiveHourly = totalHours > 0 ? (grossRevenue - agencyPlatformCost - agencyLlmCost) / totalHours : 0;
+        const clientTotalTco = retainer + clientDirectToolCost;
+        return {
+          ...s,
+          agencyPlatformCost,
+          clientDirectToolCost,
+          totalHours,
+          totalLabor,
+          totalAgencyCost,
+          netProfit,
+          netMarginPct,
+          profitPerClient,
+          effectiveHourly,
+          clientTotalTco
+        };
+      });
+
+      const bestStack = stacks.reduce((a, b) => (a.netProfit >= b.netProfit ? a : b));
+      const managedStacks = stacks.filter((s) => s.id !== "n8nVps");
+      const bestManaged = managedStacks.reduce((a, b) => (a.netProfit >= b.netProfit ? a : b));
+      const zapStack = stacks[0];
+      const makeStack = stacks[1];
+      const annualLiftVsZap = (bestStack.netProfit - zapStack.netProfit) * 12;
+
+      // Update slider display values
+      document.getElementById("val-ag-clients").textContent = clients + (clients === 1 ? " client" : " clients");
+      document.getElementById("val-ag-retainer").textContent = fmtMoney(retainer) + " / mo";
+      document.getElementById("val-ag-runs").textContent = fmtNum(runs) + " / client";
+      document.getElementById("val-ag-steps").textContent = steps + " actions";
+      document.getElementById("val-ag-polling").textContent = fmtNum(polling) + " polls";
+
+      // Update top highlight banner
+      document.getElementById("ag-top-label").textContent = agencyAbsorbs
+        ? `Highest Net Profit Stack: ${bestStack.name}`
+        : `Client-Paid Mode · Best Agency Net Profit: ${bestStack.name}`;
+      document.getElementById("ag-top-profit").textContent = `${fmtSignedMoney(bestStack.netProfit)} / mo (${bestStack.netMarginPct.toFixed(1)}% margin)`;
+      if (agencyAbsorbs) {
+        document.getElementById("ag-top-sub").textContent =
+          `${fmtSignedMoney(bestStack.netProfit * 12)}/yr net profit across ${clients} clients` +
+          (annualLiftVsZap > 0
+            ? ` — +${fmtMoney(annualLiftVsZap)}/yr more profit than Zapier Team (Make.com Teams saves ${fmtMoney(Math.max(0, (makeStack.netProfit - zapStack.netProfit) * 12))}/yr with zero server ops).`
+            : `.`);
+      } else {
+        const clientSav = zapStack.clientTotalTco - bestManaged.clientTotalTco;
+        document.getElementById("ag-top-sub").textContent =
+          `Clients pay software directly, so your managed margin is ${bestManaged.netMarginPct.toFixed(1)}% (${fmtSignedMoney(bestManaged.netProfit)}/mo). ` +
+          `Moving clients from Zapier to ${bestManaged.name} lowers their direct bill by ~${fmtMoney(Math.max(0, clientSav))}/client/mo.`;
+      }
+
+      // KPI strip
+      document.getElementById("ag-kpi-rev").textContent = fmtMoney(grossRevenue);
+      document.getElementById("ag-kpi-volume").textContent = fmtNum(totalRuns) + " runs";
+      document.getElementById("ag-kpi-margin").textContent = bestStack.netMarginPct.toFixed(1) + "%";
+      document.getElementById("ag-kpi-perclient").textContent = fmtSignedMoney(bestStack.profitPerClient);
+
+      // SUL compliance & ops callout
+      const sulEl = document.getElementById("ag-sul-callout");
+      if (isolation === "shared") {
+        sulEl.innerHTML =
+          `<strong>n8n Sustainable Use License (SUL) Check — Shared Agency Server:</strong> Permitted for building &amp; running client automations on your own server as long as clients receive <em>outputs only</em> (no client logins to edit workflows). ` +
+          `Includes <strong>${vpsInfraHours.toFixed(1)} hrs/mo</strong> (${fmtMoney(vpsInfraLabor)}/mo) of server patching, backup, and credential hygiene labor.`;
+      } else {
+        sulEl.innerHTML =
+          `<strong>Dedicated VPS Per Client Isolation:</strong> Deploys <strong>${clients} isolated Hetzner servers</strong> so each client owns their execution data &amp; credentials (clients may also log into their own internal n8n server under SUL). ` +
+          `Adds <strong>${vpsInfraHours.toFixed(1)} hrs/mo</strong> (${fmtMoney(vpsInfraLabor)}/mo) of multi-server maintenance overhead.`;
+      }
+
+      // Platform cards
+      const cardsEl = document.getElementById("ag-cards");
+      cardsEl.innerHTML = stacks.map((s) => {
+        const isBest = s.id === bestStack.id;
+        const isBestManaged = s.id === bestManaged.id;
+        let badgeHtml = `<span class="badge badge-slate">${s.netMarginPct.toFixed(1)}% Net</span>`;
+        if (s.netProfit < 0) {
+          badgeHtml = `<span class="badge badge-amber">Negative Margin</span>`;
+        } else if (isBest) {
+          badgeHtml = `<span class="badge badge-green">Highest Profit · ${s.netMarginPct.toFixed(1)}%</span>`;
+        } else if (isBestManaged && s.id !== bestStack.id) {
+          badgeHtml = `<span class="badge badge-green">Best Managed · ${s.netMarginPct.toFixed(1)}%</span>`;
+        }
+        const linkObj = s.cta || { label: "Explore", url: "#" };
+        const relAttr = linkObj.isAffiliate ? 'rel="sponsored noopener noreferrer"' : 'rel="noopener noreferrer"';
+        const btnClass = isBest || (s.id === "make" && isBestManaged) ? "btn btn-green btn-sm" : "btn btn-secondary btn-sm";
+        const perClientPlatform = s.agencyPlatformCost / clients;
+        const perClientLabor = s.totalLabor / clients;
+        return `
+          <div class="platform-card ${isBest ? "winner" : ""}">
+            <div>
+              <div class="platform-head">
+                <span class="platform-name">${s.name}</span>
+                ${badgeHtml}
+              </div>
+              <div class="price-figure" style="margin-top:10px;">${fmtSignedMoney(s.netProfit)} <span class="price-unit">/mo net</span></div>
+              <div class="meta-line" style="margin-top:6px;">
+                ${fmtSignedMoney(s.profitPerClient)}/client profit &middot; ${s.effectiveHourly > 0 ? fmtMoney(s.effectiveHourly) + "/hr eff." : "—"}
+              </div>
+              <div class="control-hint">
+                ${agencyAbsorbs
+                  ? `COGS/client: ${fmtExactMoney(perClientPlatform)} platform + ${fmtExactMoney(llmSpend)} LLM + ${fmtExactMoney(perClientLabor)} labor`
+                  : `Agency labor: ${fmtExactMoney(perClientLabor)}/client · Client pays ${fmtExactMoney(s.clientDirectToolCost)}/mo tools`}
+              </div>
+              <div class="control-hint">${s.plan}</div>
+            </div>
+            <a href="${linkObj.url}" target="_blank" ${relAttr} class="${btnClass}">${linkObj.label} &rarr;</a>
+          </div>
+        `;
+      }).join("");
+
+      // Net profit bar chart
+      const maxProfit = Math.max(...stacks.map((s) => Math.max(0, s.netProfit)), 1);
+      const barsEl = document.getElementById("ag-bars");
+      barsEl.innerHTML = stacks.map((s) => {
+        const pct = s.netProfit <= 0 ? 4 : Math.max(6, Math.round((s.netProfit / maxProfit) * 100));
+        const isBest = s.id === bestStack.id;
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${s.name}</div>
+            <div class="bar-track"><div class="bar-fill ${isBest ? "best" : ""}" style="width:${pct}%;"></div></div>
+            <div class="bar-amount">${fmtSignedMoney(s.netProfit)}/mo (${s.netMarginPct.toFixed(0)}%)</div>
+          </div>
+        `;
+      }).join("");
+
+      // Detailed P&L table
+      const tbodyEl = document.getElementById("ag-table-body");
+      tbodyEl.innerHTML = stacks.map((s) => {
+        const isBest = s.id === bestStack.id;
+        return `
+          <tr${isBest ? ' style="background:var(--green-bg);"' : ""}>
+            <td><strong>${s.name}</strong><div class="control-hint" style="margin:2px 0 0;">${s.usageLabel}</div></td>
+            <td class="num">${agencyAbsorbs ? fmtExactMoney(s.agencyPlatformCost) : "$0.00"}<div class="control-hint" style="margin:2px 0 0;">${agencyAbsorbs ? fmtExactMoney(s.agencyPlatformCost / clients) + "/cl" : "Client: " + fmtExactMoney(s.platformTotal / clients)}</div></td>
+            <td class="num">${fmtExactMoney(agencyLlmCost)}</td>
+            <td class="num">${fmtExactMoney(s.totalLabor)}<div class="control-hint" style="margin:2px 0 0;">${s.totalHours.toFixed(1)} hrs</div></td>
+            <td class="num"><strong>${fmtExactMoney(s.netProfit)}</strong></td>
+            <td class="num"><strong>${s.netMarginPct.toFixed(1)}%</strong></td>
+            <td class="num">${fmtSignedMoney(s.netProfit * 12)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Transparent math panel
+      const mathEl = document.getElementById("ag-math");
+      if (mathEl) {
+        mathEl.innerHTML = `
+          <ul>
+            <li><strong>Agency Gross Revenue:</strong> ${clients} clients &times; ${fmtMoney(retainer)}/mo = <strong>${fmtMoney(grossRevenue)}/mo</strong> (${fmtMoney(grossRevenue * 12)}/yr).</li>
+            <li><strong>Aggregate Monthly Volume:</strong> ${fmtNum(totalRuns)} n8n executions, ${fmtNum(totalZapTasks)} Zapier tasks (${runs} &times; ${steps} &times; ${clients}), and ${fmtNum(totalMakeCredits)} Make.com credits ((${runs} &times; ${steps + 1} + ${polling}) &times; ${clients}).</li>
+            <li><strong>Base Client Support Labor:</strong> ${clients} clients &times; ${supportHrs} hrs &times; $${hourlyCost}/hr = <strong>${fmtExactMoney(baseSupportLabor)}/mo</strong>.</li>
+            <li><strong>Self-Hosted n8n Ops Overhead:</strong> ${isolation === "shared"
+              ? `1.5 base hrs + (0.15 &times; ${clients} clients) = <strong>${vpsInfraHours.toFixed(2)} extra hrs/mo</strong> (${fmtExactMoney(vpsInfraLabor)}/mo)`
+              : `0.35 hrs &times; ${clients} isolated servers = <strong>${vpsInfraHours.toFixed(2)} extra hrs/mo</strong> (${fmtExactMoney(vpsInfraLabor)}/mo)`} for Docker updates, backups, and incident recovery.</li>
+            <li><strong>Enterprise Extrapolation:</strong> Workloads above published self-serve caps (500k Zapier tasks, 800k Make Teams credits, 50k n8n Cloud executions) are scaled linearly from the top published tier rate and marked as Enterprise estimates.</li>
+          </ul>
+        `;
+      }
+
+      // Build copyable executive summary
+      latestSummaryText = [
+        `StackLedger Agency Automation Margin Summary (${P.lastVerified})`,
+        `Clients: ${clients} | Retainer: ${fmtMoney(retainer)}/mo | Gross Revenue: ${fmtMoney(grossRevenue)}/mo`,
+        `Workload/Client: ${fmtNum(runs)} runs, ${steps} actions, ${fmtNum(polling)} polls | Billing: ${billing} | Payer: ${agencyAbsorbs ? "Agency Absorbs" : "Client Pass-Through"}`,
+        `Support Labor: ${supportHrs} hrs/client @ $${hourlyCost}/hr | LLM Spend: $${llmSpend}/client`,
+        `---`,
+        ...stacks.map((s) => `${s.name}: Net Profit ${fmtExactMoney(s.netProfit)}/mo (${s.netMarginPct.toFixed(1)}% margin) | Platform COGS ${fmtExactMoney(s.agencyPlatformCost)} | Labor ${fmtExactMoney(s.totalLabor)} | Annual Net ${fmtSignedMoney(s.netProfit * 12)}`),
+        `---`,
+        `Best Stack: ${bestStack.name} (${fmtSignedMoney(bestStack.netProfit * 12)}/yr net profit)`
+      ].join("\n");
+    }
+
+    clientsEl.addEventListener("input", () => { state.clients = Number(clientsEl.value); compute(); });
+    retainerEl.addEventListener("input", () => { state.retainer = Number(retainerEl.value); compute(); });
+    runsEl.addEventListener("input", () => { state.runs = Number(runsEl.value); compute(); });
+    stepsEl.addEventListener("input", () => { state.steps = Number(stepsEl.value); compute(); });
+    pollingEl.addEventListener("input", () => { state.polling = Number(pollingEl.value); compute(); });
+    supportHrsEl.addEventListener("input", () => { state.supportHrs = Math.max(0, Number(supportHrsEl.value) || 0); compute(); });
+    hourlyCostEl.addEventListener("input", () => { state.hourlyCost = Math.max(0, Number(hourlyCostEl.value) || 0); compute(); });
+    llmSpendEl.addEventListener("input", () => { state.llmSpend = Math.max(0, Number(llmSpendEl.value) || 0); compute(); });
+
+    billingBtns.forEach((b) => b.addEventListener("click", () => {
+      state.billing = b.dataset.agBilling;
+      syncButtons();
+      compute();
+    }));
+
+    payerBtns.forEach((b) => b.addEventListener("click", () => {
+      state.payer = b.dataset.agPayer;
+      syncButtons();
+      compute();
+    }));
+
+    isolationBtns.forEach((b) => b.addEventListener("click", () => {
+      state.isolation = b.dataset.agIsolation;
+      syncButtons();
+      compute();
+    }));
+
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("clients", state.clients);
+        url.searchParams.set("retainer", state.retainer);
+        url.searchParams.set("runs", state.runs);
+        url.searchParams.set("steps", state.steps);
+        url.searchParams.set("polling", state.polling);
+        url.searchParams.set("shrs", state.supportHrs);
+        url.searchParams.set("rate", state.hourlyCost);
+        url.searchParams.set("llm", state.llmSpend);
+        url.searchParams.set("billing", state.billing);
+        url.searchParams.set("payer", state.payer);
+        url.searchParams.set("iso", state.isolation);
+        navigator.clipboard.writeText(url.toString()).then(() => {
+          const orig = copyLinkBtn.textContent;
+          copyLinkBtn.textContent = "Scenario URL Copied!";
+          setTimeout(() => { copyLinkBtn.textContent = orig; }, 2000);
+        });
+      });
+    }
+
+    if (copySummaryBtn) {
+      copySummaryBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(latestSummaryText).then(() => {
+          const orig = copySummaryBtn.textContent;
+          copySummaryBtn.textContent = "P&L Summary Copied!";
+          setTimeout(() => { copySummaryBtn.textContent = orig; }, 2000);
+        });
+      });
+    }
+
+    syncButtons();
+    compute();
+  }
+
+  /* ------------------------------------------------------------------
    * 5. Copy Code / Template Buttons
    * ------------------------------------------------------------------ */
   function initCopyButtons() {
@@ -1274,6 +1764,7 @@
     initMainCalculator();
     initAiWorkflowCalculator();
     initVpsSizingCalculator();
+    initAgencyMarginCalculator();
     initPollingEstimator();
     initMigrationRoi();
     initCopyButtons();

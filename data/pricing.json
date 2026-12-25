@@ -1,10 +1,11 @@
 {
-  "lastVerified": "2026-12-23",
+  "lastVerified": "2026-12-25",
   "eurToUsd": 1.08,
   "sources": {
     "zapier": "https://zapier.com/pricing",
     "make": "https://www.make.com/en/pricing",
     "n8n": "https://n8n.io/pricing/",
+    "n8nLicense": "https://docs.n8n.io/sustainable-use-license/",
     "openai": "https://openai.com/api/pricing/",
     "anthropic": "https://platform.claude.com/",
     "gemini": "https://ai.google.dev/gemini-api/docs/pricing",

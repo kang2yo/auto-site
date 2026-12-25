@@ -31,7 +31,7 @@
       {
         "heading": "3 Real-World Workload Scenarios",
         "paragraphs": [
-          "To make the math concrete, let's run three realistic automation profiles using annual billing rates verified in December 2026."
+          "To make the math concrete, let's run three realistic automation profiles using annual billing rates verified in December 2026. Running retainers for multiple clients? Model per-client COGS, support labor, and n8n SUL rules in our <a href=\"/calculators/agency-margin/\">Agency Multi-Client Automation Margin Calculator</a>."
         ],
         "table": {
           "headers": ["Scenario", "Zapier (Annual)", "Make.com Core (Annual)", "n8n Cloud (Annual)", "n8n Self-Hosted"],

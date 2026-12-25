@@ -40,3 +40,16 @@
   - `ops/BACKLOG.md`, `ops/LOG.md`
 - **Verification:** `node scripts/build.mjs` + `node scripts/verify.mjs` passed (`15 HTML pages checked, 0 broken links, 0 policy violations`). Programmatic audit confirmed 22/22 DOM IDs matched, 2,055 words on page, valid `WebApplication` & `FAQPage` JSON-LD, exact math alignment across all 3 worked scenarios, sitemap entry, and intact Make.com `rel="sponsored noopener noreferrer"` link.
 - **Next Run Suggestion:** Ship the "Best Cheap VPS Providers for n8n in 2026 (Hostinger vs DigitalOcean vs Railway vs Hetzner benchmark)" guide or the "Agency Multi-Client Automation Margin Calculator" from `ops/BACKLOG.md`.
+
+## 2026-12-25 — Run #004 (Agency Multi-Client Automation Margin Calculator)
+- **Decision:** Shipped the final Priority 1 interactive tool—the Agency Multi-Client Automation Margin Calculator (`/calculators/agency-margin/`)—targeting high-LTV automation freelancers and retainer agencies comparing Zapier Team, Make.com Teams (sub-teams), n8n Cloud, and self-hosted VPS stacks.
+- **Verified Data:** Re-audited December 2026 pricing for Zapier Professional/Team, Make.com Core/Pro/Teams (including Organization + Sub-Team architecture and 25% overage premium), n8n Cloud Starter/Pro (€20/€50/€145 annual) and Self-Hosted Business (€667/€800), plus n8n Sustainable Use License (SUL) rules for agency hosting (permitted for outputs-only client workflows or client-owned servers; prohibited for reselling client builder logins or white-labeling).
+- **Files Changed:**
+  - `data/pricing.json` (bumped `lastVerified` to `2026-12-25`, added official n8n Sustainable Use License source URL)
+  - `src/js/calculators.js` (added `initAgencyMarginCalculator()` modeling multi-client revenue, platform COGS, LLM pass-through/absorption, support + self-hosted DevOps labor, Agency-Absorbs vs Client-Pass-Through toggle, Shared vs Dedicated VPS isolation, shareable URLs, and copyable P&L summary)
+  - `scripts/build.mjs` (added `/calculators/agency-margin/` with interactive P&L calculator, 2,142-word practitioner breakdown, agency architecture matrix, n8n SUL compliance table, 3 exact worked P&L models, 6 FAQs, `WebApplication` + `FAQPage` JSON-LD; wired nav/footer/homepage/main-calculator/methodology cross-links)
+  - `src/styles/main.css` (tightened header nav spacing for 8 links)
+  - `content/guides.json` (added cross-link from `/guides/zapier-vs-make-vs-n8n-pricing-2026/` to `/calculators/agency-margin/`)
+  - `ops/BACKLOG.md`, `ops/LOG.md`
+- **Verification:** `node scripts/build.mjs` + `node scripts/verify.mjs` passed (`16 HTML pages checked, 0 broken links, 0 policy violations`). Programmatic audit confirmed 28/28 DOM IDs matched, 2,142 words on page, valid `WebApplication` & `FAQPage` JSON-LD, exact penny-level alignment across all 3 worked P&L models, sitemap entry, and intact Make.com `rel="sponsored noopener noreferrer"` link.
+- **Next Run Suggestion:** Ship the "Zapier vs Make vs n8n vs Activepieces vs Pipedream (5-way verified 2026 comparison matrix)" guide or "Make.com Overage & Hidden Credit Traps" deep guide from Priority 2 of `ops/BACKLOG.md`.
