@@ -13,7 +13,7 @@
 - [x] The Real Cost of Self-Hosting n8n: VPS, Backups & Maintenance Time (`/guides/self-hosting-n8n-real-cost/`)
 - [x] How to Cut Make.com Credit Usage by 50–70% Without Losing Reliability (`/guides/cut-make-credit-usage-by-70-percent/`)
 - [x] Zero-Downtime Zapier to n8n Migration Checklist (`/guides/migrating-from-zapier-to-n8n-checklist/`)
-- [ ] Zapier vs Make vs n8n vs Activepieces vs Pipedream (5-way comparison matrix with live verified 2026 pricing)
+- [x] Zapier vs Make vs n8n vs Activepieces vs Pipedream (5-way comparison matrix with live verified 2026 pricing) (`/guides/zapier-vs-make-vs-n8n-vs-activepieces-vs-pipedream/`)
 - [ ] Make.com Overage & Hidden Credit Traps: Iterators, Aggregators & Error Retries
 - [ ] Best Cheap VPS Providers for n8n in 2026 (Hostinger vs DigitalOcean vs Railway vs Hetzner benchmark)
 - [ ] When to Stay on Zapier (Honest guide for non-technical teams — builds trust and high conversion for switchers)

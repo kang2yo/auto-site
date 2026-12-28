@@ -402,6 +402,11 @@ function buildMainCalculatorPage() {
       <h2>Next Steps After Running Your Numbers</h2>
       <div class="grid-2">
         <div class="card">
+          <h3>Comparing Activepieces or Pipedream Too?</h3>
+          <p style="color:var(--text-muted);">Read our verified 5-way benchmark covering Activepieces' per-run MIT model, Pipedream's Workflows-to-Connect pivot, and 4 worked workload budgets.</p>
+          <a href="/guides/zapier-vs-make-vs-n8n-vs-activepieces-vs-pipedream/" class="btn btn-secondary btn-sm">Read 5-Way Comparison &rarr;</a>
+        </div>
+        <div class="card">
           <h3>Running Client Automation Retainers?</h3>
           <p style="color:var(--text-muted);">Model multi-client agency net profit, support labor, per-client COGS, and n8n SUL compliance across Zapier Team, Make.com Teams, n8n Cloud, and VPS stacks.</p>
           <a href="/calculators/agency-margin/" class="btn btn-secondary btn-sm">Open Agency Margin Calculator &rarr;</a>
@@ -415,11 +420,6 @@ function buildMainCalculatorPage() {
           <h3>Adding LLM or AI Agent Steps?</h3>
           <p style="color:var(--text-muted);">Model combined OpenAI, Claude, or Gemini token spend plus platform fees for multi-turn agent loops.</p>
           <a href="/calculators/ai-workflow-token-cost/" class="btn btn-secondary btn-sm">Run AI Token Calculator &rarr;</a>
-        </div>
-        <div class="card">
-          <h3>Estimate Your Migration Payback</h3>
-          <p style="color:var(--text-muted);">See how many weeks it takes to recover engineering rebuild time when moving off Zapier.</p>
-          <a href="/calculators/migration-roi/" class="btn btn-secondary btn-sm">Run Migration ROI Calculator &rarr;</a>
         </div>
       </div>
     </div>
@@ -1976,6 +1976,7 @@ function buildTrustPages() {
             <li><strong>AI Agent &amp; Multi-Turn LLM Tokens:</strong> For a workflow with <code>L</code> turns, static system prompt <code>S</code>, fresh input <code>I</code>, and output <code>O</code> per turn, total input per run equals <code>L &times; (S + I) + [L(L &minus; 1) / 2] &times; (I + O)</code> to model stateless conversation history accumulation. With Prompt Caching enabled, repeated in-run prefix turns plus 70% of Turn-1 system prompt tokens are billed at each provider's verified cached-read rate (90%–95% discount). Batch API applies the published 50% asynchronous discount.</li>
             <li><strong>n8n VPS &amp; Queue-Mode Sizing:</strong> Peak RAM sums OS/Docker overhead (0.65 GB), n8n main/worker bases, peak concurrent execution memory (45 MB light / 110 MB medium / 260 MB heavy), PostgreSQL buffers, and Redis queue memory (when peak concurrency &ge; 15, runs &ge; 80,000/mo, or heavy concurrency &ge; 8), multiplied by a 1.35&times; V8 OOM safety factor. Disk retention models <code>(Runs / 30) &times; Retention Days &times; Payload KB &times; 1.6</code> PostgreSQL index/WAL overhead. Railway estimates apply live usage rates ($10/GB resident RAM, $20/active vCPU, $0.15/GB storage) against Hobby ($5) and Pro ($20) credit floors.</li>
             <li><strong>Agency Multi-Client Margin Model:</strong> Computes monthly net profit as <code>(Clients &times; Retainer) &minus; Platform COGS &minus; Absorbed LLM Spend &minus; (Clients &times; Support Hrs + Infra Ops Hrs) &times; Hourly Labor Cost</code>. Self-hosted n8n adds honest DevOps maintenance overhead of <code>1.5 + 0.15 &times; Clients</code> hrs/mo for a shared outputs-only agency server (SUL-compliant) or <code>0.35 &times; Clients</code> hrs/mo for dedicated client VPS isolation. Workloads exceeding top published self-serve caps (500k Zapier tasks, 800k Make Teams credits, 50k n8n Cloud executions) scale linearly from the top tier rate and are tagged as Enterprise estimates.</li>
+            <li><strong>Activepieces &amp; Pipedream Connect Benchmarks:</strong> Activepieces Cloud is modeled at <code>1 credit per standard flow run</code> (Plus $16/mo annual for 10k credits, Team $166/mo annual for 50k credits, $0.007/extra credit overage; BYOK required to avoid native AI credit markups; MIT License for self-hosted Community Edition). Pipedream Connect is modeled for embedded multi-tenant SaaS/MCP workloads (Startup $99/mo annual / $150/mo monthly including 100 external users + 10,000 compute credits where 1 credit = 30s at 256 MB RAM, plus $2/extra external user and $0.012/extra credit; standalone Pipedream Workflows is retired).</li>
           </ul>
           <h2>Official Sources Audited</h2>
           <ul>
@@ -1983,6 +1984,8 @@ function buildTrustPages() {
             <li><a href="${escHtml(pricing.sources.make)}" target="_blank" rel="noopener noreferrer">Make.com Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.n8n)}" target="_blank" rel="noopener noreferrer">n8n Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.n8nLicense)}" target="_blank" rel="noopener noreferrer">n8n Sustainable Use License (SUL) Documentation</a></li>
+            <li><a href="${escHtml(pricing.sources.activepieces)}" target="_blank" rel="noopener noreferrer">Activepieces Official Pricing</a></li>
+            <li><a href="${escHtml(pricing.sources.pipedream)}" target="_blank" rel="noopener noreferrer">Pipedream Connect Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.openai)}" target="_blank" rel="noopener noreferrer">OpenAI API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.anthropic)}" target="_blank" rel="noopener noreferrer">Anthropic Claude API Official Pricing</a></li>
             <li><a href="${escHtml(pricing.sources.gemini)}" target="_blank" rel="noopener noreferrer">Google Gemini API Official Pricing</a></li>

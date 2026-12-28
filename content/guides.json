@@ -31,7 +31,7 @@
       {
         "heading": "3 Real-World Workload Scenarios",
         "paragraphs": [
-          "To make the math concrete, let's run three realistic automation profiles using annual billing rates verified in December 2026. Running retainers for multiple clients? Model per-client COGS, support labor, and n8n SUL rules in our <a href=\"/calculators/agency-margin/\">Agency Multi-Client Automation Margin Calculator</a>."
+          "To make the math concrete, let's run three realistic automation profiles using annual billing rates verified in December 2026. Running retainers for multiple clients? Model per-client COGS, support labor, and n8n SUL rules in our <a href=\"/calculators/agency-margin/\">Agency Multi-Client Automation Margin Calculator</a>. Evaluating open-source MIT alternatives or embedded SaaS connectors as well? Read our <a href=\"/guides/zapier-vs-make-vs-n8n-vs-activepieces-vs-pipedream/\">5-Way Comparison: Zapier vs Make vs n8n vs Activepieces vs Pipedream</a>."
         ],
         "table": {
           "headers": ["Scenario", "Zapier (Annual)", "Make.com Core (Annual)", "n8n Cloud (Annual)", "n8n Self-Hosted"],
@@ -229,6 +229,155 @@
       {
         "q": "Can I import Zapier JSON directly into n8n?",
         "a": "No native 1-to-1 importer reliably translates authentication and formatter expressions. Rebuilding cleanly with n8n's batch and IF/Switch nodes produces far cleaner, cheaper workflows."
+      }
+    ]
+  },
+  {
+    "slug": "zapier-vs-make-vs-n8n-vs-activepieces-vs-pipedream",
+    "title": "Zapier vs Make.com vs n8n vs Activepieces vs Pipedream (2026 Verified 5-Way Comparison)",
+    "metaDescription": "Verified December 2026 5-way comparison of Zapier, Make.com, n8n, Activepieces, and Pipedream Connect: billing units, MIT vs SUL licensing, 4 worked cost models, and honest trade-offs.",
+    "published": "2026-12-28",
+    "updated": "2026-12-28",
+    "readTime": "12 min read",
+    "category": "5-Way Benchmark",
+    "summary": "Comparing all five automation platforms in late 2026 requires separating three distinct pricing meters—per-step tasks/credits (Zapier, Make), per-run executions/credits (n8n, Activepieces), and embedded OAuth/MCP compute (Pipedream Connect)—plus MIT vs SUL licensing.",
+    "sections": [
+      {
+        "heading": "Why Most 5-Way Automation Comparisons Are Outdated in Late 2026",
+        "paragraphs": [
+          "Search for a five-way comparison of Zapier, Make.com, n8n, Activepieces, and Pipedream and you will still find dozens of articles quoting retired pricing from 2024: Activepieces charging per active flow, Make.com calling its billing unit 'operations', and Pipedream selling a $29/month Basic internal workflow plan. Every one of those assumptions will produce the wrong budget spreadsheet today.",
+          "Two structural shifts reshaped this five-way landscape by December 2026. First, <strong>Activepieces</strong> retired its per-active-flow cloud model in favor of a flat per-run credit meter (1 standard flow run = 1 credit regardless of step count, starting at $16/month annual for 10,000 credits) while keeping its self-hosted Community Edition under the permissive <strong>MIT License</strong>. Second, <strong>Pipedream</strong> officially discontinued its standalone internal <em>Pipedream Workflows</em> product and pivoted exclusively to <strong>Pipedream Connect</strong>—a developer infrastructure platform for embedding managed OAuth, 3,000+ API connectors, and Model Context Protocol (MCP) tools inside customer-facing SaaS apps and AI agents, starting at $99/month annual ($150/month monthly) for production.",
+          "That means the five platforms no longer compete symmetrically for the exact same buyer. Zapier, Make.com, n8n, and Activepieces compete directly for internal business automation and agency delivery, whereas Pipedream Connect now owns the embedded multi-tenant integration layer alongside Activepieces Embed and n8n's commercial licensing tier. This benchmark compares all five using live pricing verified on December 28, 2026, with zero marketing fluff and exact worked math across four real production workloads."
+        ]
+      },
+      {
+        "heading": "5-Way Architecture, Billing Unit & Ecosystem Matrix (Verified December 2026)",
+        "paragraphs": [
+          "Before looking at tier prices, align on what each vendor actually meters. Two platforms with nearly identical $16–$20 monthly entry prices can diverge by 10&times; on a 12-step data pipeline purely because one bills per step and the other bills per complete run. You can model Zapier, Make.com, and n8n interactively in our <a href=\"/calculators/zapier-vs-make-vs-n8n/\">Automation Cost Calculator</a>, then cross-check Activepieces and Pipedream Connect against the exact matrix below."
+        ],
+        "table": {
+          "headers": ["Platform", "Primary Billing Unit", "Connectors (Dec 2026)", "Self-Hosting & License", "Entry Paid Tier (Annual)", "Primary Cost or Scope Trap"],
+          "rows": [
+            ["Zapier", "Tasks (1 per successful action; triggers/filters = 0)", "9,000+ apps", "Cloud only (no self-host)", "$19.99/mo (750 tasks)", "Multi-step linear multiplier; 10-step Zap burns 10 tasks/run"],
+            ["Make.com", "Credits (1 per module incl. triggers & empty polls)", "3,500+ apps", "Cloud only (no self-host)", "$12.00/mo (10k credits)", "1-min polling triggers burn 43,200 credits/mo on empty checks"],
+            ["n8n (Cloud / Self-Host)", "Executions (1 full workflow run regardless of nodes)", "400+ core + 5,800+ community", "Self-hostable (Sustainable Use License)", "€20/mo (~$21.60, 2.5k runs)", "SUL prohibits reselling builder logins; VPS ops labor often underestimated"],
+            ["Activepieces (Cloud / Self-Host)", "Credits (1 standard flow run = 1 credit; AI extra w/o BYOK)", "760–780+ open-source pieces", "Self-hostable (MIT License)", "$16.00/mo (10k credits, 5 users)", "Smaller long-tail app catalog; $0.007/credit overage adds up fast past 31k runs"],
+            ["Pipedream Connect", "Usage Credits (30s @ 256MB) + External Users", "3,000+ APIs & MCP tools", "Cloud / Embedded API (no self-host)", "$99.00/mo (10k credits, 100 users)", "Standalone Workflows retired; Free tier is dev-only (no production)"]
+          ]
+        }
+      },
+      {
+        "heading": "2026 Cloud Pricing Tiers Side-by-Side (Annual vs Monthly)",
+        "paragraphs": [
+          "Annual commitments cut monthly sticker prices by 15% to 34% across these vendors. Notice how dramatically the entry floor differs once you move from solo prototyping into team collaboration, SSO, or production multi-tenant embedding. Euro-denominated n8n Cloud tiers are converted at our standard benchmark rate of <strong>1.08 USD/EUR</strong>."
+        ],
+        "table": {
+          "headers": ["Platform", "Free Tier", "Entry Paid Tier", "Mid / Growth Tier", "Team / High-Volume Tier", "Overage / Scaling Rule"],
+          "rows": [
+            ["Zapier", "100 tasks/mo (2-step only)", "Pro 750: $19.99/mo ann ($29.99 mo)", "Pro 20k: $189/mo ann ($283.50 mo)", "Team 100k: $699/mo ann ($1,048.50 mo)", "Auto-upgrade or pay-per-task overage; Team unlocks shared workspaces"],
+            ["Make.com", "1,000 credits/mo (2 active)", "Core 10k: $12/mo ann ($16 mo)", "Core 80k: $55/mo ann ($65 mo)", "Teams 150k: $325/mo ann ($395 mo)", "Extra credit packs carry ~25% overage premium over base tier"],
+            ["n8n Cloud", "14-day trial (no permanent free)", "Starter 2.5k: €20/mo ann (€24 mo)", "Pro 10k: €50/mo ann (€60 mo)", "Pro 50k: €145/mo ann (€175 mo)", "Unlimited users & workflows; past 50k moves to Enterprise quote"],
+            ["Activepieces Cloud", "1,000 credits/mo, 5 users (hard cap)", "Plus 10k: $16/mo ann ($20 mo)", "Plus + overage: $0.007/extra credit", "Team 50k (25 users, SSO): $166/mo ann ($200 mo)", "Break-even from Plus to Team occurs at 31,429 credits/mo (annual)"],
+            ["Pipedream Connect", "Dev/test only (10 external users)", "Startup: $99/mo ann ($150 mo)", "Startup + $0.012/credit + $2/user", "Business: Custom annual (SSO, HIPAA, static IPs)", "Free tier cannot run production traffic; built for embedded SaaS/MCP"]
+          ]
+        },
+        "bullets": [
+          "<strong>Activepieces Plus-to-Team Crossover Math:</strong> On annual billing, Plus costs $16/month for 10,000 credits and bills extra credits at $0.007 each. Team costs $166/month for 50,000 credits ($150 more). Dividing $150 by $0.007 gives <strong>21,428.6 extra credits</strong>. Therefore, even for a small 1–5 person team that does not need SSO, upgrading from Plus to Team saves money the moment your volume crosses <strong>31,429 credits/month</strong> (on monthly billing, $180 &divide; $0.007 = 25,714 extra credits, so the crossover is <strong>35,715 credits/month</strong>).",
+          "<strong>Make.com Polling Trap vs Activepieces &amp; n8n:</strong> Make.com charges 1 credit for every scheduled polling check even when zero new records exist. A single scenario polling every 1 minute burns 43,200 credits/month doing nothing. Use our <a href=\"/calculators/polling-credit-estimator/\">Polling vs Webhook Credit Estimator</a> before blaming Make's tier pricing for a runaway bill.",
+          "<strong>AI Agent Billing Mechanics:</strong> On Zapier, native AI actions can multiply task consumption unless you bring your own API key via webhooks or Code steps. On Activepieces Cloud, native platform AI steps consume extra variable credits, so always enable <strong>Bring Your Own AI Keys (BYOK)</strong> on the Plus plan ($16/mo) and up. To model combined OpenAI, Claude, and Gemini token spend alongside platform fees, use our <a href=\"/calculators/ai-workflow-token-cost/\">AI Workflow Token Cost Calculator</a>."
+        ]
+      },
+      {
+        "heading": "The Pipedream Shift: Why Pipedream Connect Is No Longer a Direct Zapier Clone",
+        "paragraphs": [
+          "If you are evaluating Pipedream in late 2026 because an older Reddit thread recommended it as a developer-friendly, Node.js/Python alternative to Zapier for internal company workflows, pause before architecting around it. Pipedream officially deprecated and retired its standalone <strong>Pipedream Workflows</strong> product (and String) to focus its engineering and pricing model entirely on <strong>Pipedream Connect</strong>.",
+          "Pipedream Connect solves a much harder engineering problem than internal ops scripts: letting your B2B SaaS application or custom AI agent authenticate <em>your end customers'</em> accounts across 3,000+ third-party APIs (HubSpot, Slack, Linear, Salesforce, Notion, Gmail), refresh OAuth tokens securely, invoke prebuilt actions, and expose standardized <strong>MCP (Model Context Protocol)</strong> tool servers without your team maintaining hundreds of brittle OAuth integrations.",
+          "That pivot explains Pipedream's pricing floor. A $99/month annual ($150/month monthly) Startup plan with 100 external users and 10,000 compute credits (1 credit = 30 seconds of compute at 256 MB RAM) looks expensive if you only want to sync your own company's Typeform leads into Airtable—because Make.com ($12/mo) or Activepieces ($16/mo) handles internal glue at one-sixth the price. Conversely, if you are building a customer-facing AI product where 250 external customers connect their Slack and CRM accounts, Pipedream Connect at $759/month is a fraction of the $36,000/year white-label Embed floor or hiring a full-time integrations engineer."
+        ]
+      },
+      {
+        "heading": "Self-Hosting & Licensing: n8n Sustainable Use License (SUL) vs Activepieces MIT",
+        "paragraphs": [
+          "Only two of the five platforms—<strong>n8n</strong> and <strong>Activepieces</strong>—can be self-hosted on your own Docker VPS. Both deliver dramatic savings once your monthly execution count passes 10,000 to 50,000 runs, and both share the exact same operational reality: raw VPS rent is cheap ($6.47/month on Hetzner CX23 or $6.49–$11.99/month on Hostinger KVM 1), while engineering maintenance (upgrades, PostgreSQL backups, SSL renewals, queue-mode tuning) usually adds 1.5 to 3 hours/month of real labor cost. See our <a href=\"/guides/self-hosting-n8n-real-cost/\">Real Cost of Self-Hosting n8n</a> guide and <a href=\"/calculators/n8n-vps-sizing/\">VPS Sizing Estimator</a> for full infrastructure math.",
+          "Where n8n and Activepieces diverge sharply is <strong>software licensing</strong>. Many automation agencies and SaaS founders mistakenly treat both as identical open-source tools. They are not:"
+        ],
+        "table": {
+          "headers": ["Commercial Use Case", "n8n Community Edition (SUL)", "Activepieces Community Edition (MIT)", "Enterprise / Commercial Trigger"],
+          "rows": [
+            ["Internal company automations on your own VPS", "Permitted ($0 software)", "Permitted ($0 software)", "SAML SSO, Git environments, audit logs require paid plan on both"],
+            ["Agency running client automations (outputs only, no client login)", "Permitted ($0 software)", "Permitted ($0 software)", "Model full agency P&L in our Agency Margin Calculator"],
+            ["Agency deploying a dedicated VPS owned & paid for by the client", "Permitted ($0 software)", "Permitted ($0 software)", "Client staff may log into their own dedicated instance"],
+            ["Giving external clients builder logins on a shared multi-tenant server", "Prohibited under SUL", "Permitted on core MIT engine", "n8n requires Embed/Enterprise; Activepieces turnkey white-label Embed starts at $36k/yr"],
+            ["Modifying & embedding core workflow engine inside your own SaaS", "Prohibited under SUL", "Permitted under MIT License", "Enterprise security/RBAC modules in Activepieces remain commercial"]
+          ]
+        }
+      },
+      {
+        "heading": "4 Worked Workload Scenarios (Exact Annual Billing Math, Verified Dec 2026)",
+        "paragraphs": [
+          "To remove guesswork, we priced four distinct real-world workloads across all five platforms using published annual tiers verified on December 28, 2026 (USD; n8n EUR converted at 1.08 USD/EUR). Self-hosted figures show both bare VPS hardware rent (Hetzner EU CX23 at €5.99 = $6.47/mo or CX33 at €8.99 = $9.71/mo) and honest Total Cost of Ownership (TCO) when valuing maintenance labor."
+        ],
+        "table": {
+          "headers": ["Workload Scenario", "Zapier (Annual)", "Make.com (Annual)", "n8n Cloud (Annual)", "Activepieces Cloud (Annual)", "Pipedream Connect (Annual)", "Self-Hosted VPS (Infra / Full TCO)"],
+          "rows": [
+            ["1. Solo Lead Pipeline (2k runs, 4 steps, webhooks)", "$129.00/mo (Pro 10k)", "$12.00/mo (Core 10k)", "$21.60/mo (€20 Starter)", "$16.00/mo (Plus 10k)", "$99.00/mo (Startup floor)", "$6.47/mo infra (~$96.47 TCO @ 1.5h)"],
+            ["2. Mid-Market RevOps (8k runs, 10 steps, 3k polls, 4 seats)", "$699.00/mo (Team 100k)", "$99 Core / $325 Teams (150k)", "$54.00/mo (€50 Pro 10k)", "$16.00/mo (Plus 10k, 5 seats)", "Not for internal ops ($99+ floor)", "$6.47/mo infra (~$96.47 TCO @ 1.5h)"],
+            ["3. High-Volume AI Pipeline (35k runs, 12 steps, BYOK, 8 seats)", "$2,299.00/mo (Team 500k)", "$680 Pro / $1,250 Teams (800k)", "$156.60/mo (€145 Pro 50k)", "$166.00/mo (Team 50k, 25 seats)", "Not for internal ops", "$9.71/mo infra (~$159.71 TCO @ 2h)"],
+            ["4. SaaS Embedded OAuth/MCP (250 ext. users, 40k calls/mo)", "Not designed for white-label", "Not designed for white-label", "Prohibited on SUL (Commercial Embed)", "MIT DIY or $3,000/mo ($36k/yr Embed)", "$759.00/mo ($99 + $300 users + $360 credits)", "MIT DIY + engineering build cost"]
+          ]
+        },
+        "bullets": [
+          "<strong>Scenario 1 Breakdown (Solo Lead Pipeline):</strong> 2,000 runs &times; 4 actions = 8,000 Zapier tasks (forcing the 10k Professional tier at $129/mo). Make.com uses 2,000 &times; (4 + 1 trigger) = 10,000 credits, fitting right inside the $12/mo Core tier—an <strong>$1,404/year savings over Zapier</strong>. Activepieces Plus ($16/mo) and n8n Cloud Starter ($21.60/mo) leave massive headroom (80% and 20% respectively) for adding extra steps later at zero marginal cost. Self-hosting saves only $5.53/mo in raw cash over Make.com while adding server maintenance—rarely worth it at this volume.",
+          "<strong>Scenario 2 Breakdown (Mid-Market RevOps):</strong> 8,000 runs &times; 10 actions = 80,000 Zapier tasks ($699/mo Team 100k). Make.com burns 8,000 &times; 11 + 3,000 empty polls = 91,000 credits ($99/mo Core or $325/mo Teams for 4-seat RBAC). Here, per-run billing pulls sharply ahead: <strong>Activepieces Plus ($16/mo)</strong> covers all 8,000 runs and 5 users for $8,196/year less than Zapier Team—provided all your apps exist among its 760+ pieces. <strong>n8n Cloud Pro ($54/mo)</strong> is the runner-up if you need complex branching, custom JavaScript/Python code nodes, or mature error workflows without managing a server.",
+          "<strong>Scenario 3 Breakdown (High-Volume AI Agent Pipeline):</strong> 35,000 runs &times; 12 steps = 420,000 Zapier tasks ($2,299/mo Team 500k) and 455,000 Make.com credits ($1,250/mo Teams 800k). Both per-run clouds converge within $10 of each other: <strong>n8n Cloud Pro 50k ($156.60/mo)</strong> vs <strong>Activepieces Team ($166.00/mo, includes SSO and 25 seats)</strong>—saving over <strong>$25,500/year versus Zapier</strong>. Notice how self-hosting on a 4 vCPU / 8 GB Hetzner CX33 ($9.71/mo) plus 2 hours/month of engineering upkeep at $75/hr ($150/mo) totals $159.71/mo—virtually tied with n8n Cloud Pro 50k. Self-hosting clearly wins on TCO once you cross 50,000+ monthly executions or need private VPC data residency.",
+          "<strong>Scenario 4 Breakdown (Embedded B2B SaaS &amp; AI Agent MCP Tools):</strong> You have 250 paying SaaS customers connecting their CRM/Slack accounts and executing 40,000 tool calls/month. On <strong>Pipedream Connect Startup</strong>: $99 base (includes 100 external users and 10,000 credits) + (150 extra users &times; $2.00 = $300) + (30,000 extra credits &times; $0.012 = $360) = <strong>$759.00/month ($9,108/year)</strong>. Compare that against Activepieces Commercial Embed ($36,000/year floor) or building and maintaining 3,000 OAuth refresh flows in-house. For multi-client automation agencies delivering managed retainers rather than software products, run your exact retainer numbers in our <a href=\"/calculators/agency-margin/\">Agency Multi-Client Margin Calculator</a>."
+        ]
+      },
+      {
+        "heading": "Honest Decision Framework: Which Platform Should You Choose?",
+        "paragraphs": [
+          "There is no universal 'best' workflow automation platform in 2026—only the architecture whose billing unit, connector depth, and maintenance burden match your team's real constraints. Use these five rules to shortlist one winner in under two minutes:"
+        ],
+        "bullets": [
+          "<strong>Stay on or choose Zapier when:</strong> Your team is completely non-technical, monthly volume stays under 2,000–5,000 tasks, or you rely on niche legacy SaaS connectors (accounting, healthcare, vertical CRMs) that only exist inside Zapier's 9,000+ app directory. Paying $49–$129/month is cheaper than burning 10 engineering hours writing custom OAuth HTTP nodes.",
+          "<strong>Choose Make.com when:</strong> You run 2,000 to 150,000 module actions/month, want the fastest visual drag-and-drop debugger for non-engineers or agencies, need 3,500+ deep native integrations (especially Shopify, HubSpot, Airtable, and Slack), and prefer zero server administration. Just audit polling intervals first so empty checks do not inflate your credit tier.",
+          "<strong>Choose n8n (Cloud or Self-Hosted) when:</strong> Your workflows are deep (8+ steps), loop over arrays, orchestrate multi-turn LangChain/LLM agents, or require custom JavaScript/Python code nodes and strict data residency. Use n8n Cloud Pro (€50–€145/mo) up to 50,000 runs/month unless you already maintain Docker/PostgreSQL servers in-house.",
+          "<strong>Choose Activepieces when:</strong> You want Zapier-like visual simplicity paired with per-run cloud pricing ($16/mo for 10k runs), you need an <strong>MIT-licensed</strong> self-hosted engine without Sustainable Use License restrictions, or your workflows rely on mainstream SaaS and AI tools covered by its 760+ open-source pieces. Verify your required connectors before committing, as long-tail coverage is thinner than Make or Zapier.",
+          "<strong>Choose Pipedream Connect when:</strong> You are a software or AI-agent engineering team embedding customer-facing OAuth connections, prebuilt actions, or MCP tool servers into your own product. Do <em>not</em> choose Pipedream in late 2026 for internal back-office automation—standalone Workflows has been discontinued, and the $99/mo production floor is built for multi-tenant SaaS."
+        ]
+      },
+      {
+        "heading": "Next Step: Validate Migration Payback Before Switching",
+        "paragraphs": [
+          "Never migrate a working automation stack purely because another vendor has a lower monthly sticker price. Rebuilding 15 production workflows, re-authorizing OAuth credentials, setting up error alerting, and running a 48-hour shadow test takes real engineering hours. Plug your current monthly spend and estimated rebuild hours into our <a href=\"/calculators/migration-roi/\">Migration ROI &amp; Break-Even Calculator</a> to confirm your payback period is under 3–6 months, and follow our <a href=\"/guides/migrating-from-zapier-to-n8n-checklist/\">Zero-Downtime Migration Checklist</a> so you never drop a live webhook during cutover."
+        ]
+      }
+    ],
+    "ctaLinks": ["make", "n8nCloud", "activepieces", "pipedream", "hostingerVps"],
+    "faqs": [
+      {
+        "q": "Is Pipedream still a Zapier or Make.com alternative for internal workflows in 2026?",
+        "a": "No. Pipedream officially discontinued its standalone Pipedream Workflows product and pivoted exclusively to Pipedream Connect—a developer platform for embedding managed OAuth, 3,000+ APIs, and MCP tools into SaaS apps and AI agents (starting at $99/mo annual or $150/mo monthly for production). For internal business workflows, evaluate Make.com, n8n, or Activepieces instead."
+      },
+      {
+        "q": "How does Activepieces Cloud pricing compare to n8n Cloud in December 2026?",
+        "a": "Both charge per full workflow run rather than per action step. Activepieces Plus costs $16/mo annual ($20/mo monthly) for 10,000 credits (runs) and up to 5 users with BYO AI keys—making it noticeably cheaper than n8n Cloud Pro 10k (€50/mo, ~$54/mo). At 50,000 runs/month, they converge closely: n8n Cloud Pro 50k is €145/mo (~$156.60/mo) with unlimited users, while Activepieces Team is $166/mo annual ($200/mo monthly) with 25 users and SSO."
+      },
+      {
+        "q": "What is the exact difference between n8n's SUL license and Activepieces' MIT license?",
+        "a": "n8n Community Edition uses the Sustainable Use License (SUL), which permits free self-hosting for internal business use and agency backend workflows (outputs only), but prohibits reselling builder logins or embedding white-labeled n8n into a SaaS product without a commercial license. Activepieces releases its core engine under the permissive MIT License, allowing commercial modification and self-hosted SaaS use (though enterprise SSO/RBAC and turnkey white-label Embed starting at $36,000/yr remain paid offerings)."
+      },
+      {
+        "q": "When is Activepieces Team ($166/mo) cheaper than Activepieces Plus ($16/mo) plus overages?",
+        "a": "On annual billing, Activepieces charges $0.007 per extra credit above the 10,000-credit Plus allowance. Because Team costs $150/mo more than Plus ($166 vs $16), the exact break-even is 21,429 extra credits—meaning Team becomes cheaper once your monthly volume exceeds 31,429 flow runs (or 35,715 runs on month-to-month billing), even before counting SSO and 25 seats."
+      },
+      {
+        "q": "Why does Make.com still beat n8n and Activepieces for many small teams?",
+        "a": "Make.com Core starts at $12/mo annual for 10,000 credits, includes 3,500+ deep native app integrations (far more than Activepieces' ~760 pieces or n8n's ~400 core nodes), requires zero Docker or Linux maintenance, and offers a highly visual debugger that non-engineers can maintain safely. As long as workflows stay under ~8 steps and use webhooks instead of 1-minute polling, Make.com often delivers the lowest total cost of ownership."
+      },
+      {
+        "q": "At what volume does self-hosting n8n or Activepieces actually beat cloud pricing?",
+        "a": "If you value engineering time at $60–$75/hour and budget 1.5–2 hours/month for Docker updates, PostgreSQL backups, and monitoring, self-hosting carries ~$96–$160/month in true TCO even on a $6–$10/month VPS. That means Activepieces Plus ($16/mo) and n8n Cloud Pro (€50–€145/mo) frequently beat self-hosting on true TCO until you exceed 30,000–50,000 monthly runs, run heavy AI loops, or require private VPC data residency."
       }
     ]
   }

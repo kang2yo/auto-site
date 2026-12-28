@@ -1,11 +1,13 @@
 {
-  "lastVerified": "2026-12-25",
+  "lastVerified": "2026-12-28",
   "eurToUsd": 1.08,
   "sources": {
     "zapier": "https://zapier.com/pricing",
     "make": "https://www.make.com/en/pricing",
     "n8n": "https://n8n.io/pricing/",
     "n8nLicense": "https://docs.n8n.io/sustainable-use-license/",
+    "activepieces": "https://www.activepieces.com/pricing",
+    "pipedream": "https://pipedream.com/pricing",
     "openai": "https://openai.com/api/pricing/",
     "anthropic": "https://platform.claude.com/",
     "gemini": "https://ai.google.dev/gemini-api/docs/pricing",
@@ -106,6 +108,29 @@
       { "maxRuns": 20000, "label": "Entry VPS (2 vCPU / 4GB)", "monthlyUsd": 6.00 },
       { "maxRuns": 100000, "label": "Mid VPS (4 vCPU / 8GB + Redis)", "monthlyUsd": 14.00 },
       { "maxRuns": 1000000, "label": "Queue-Mode Cluster (Worker + DB)", "monthlyUsd": 36.00 }
+    ]
+  },
+  "activepieces": {
+    "name": "Activepieces Cloud",
+    "unit": "Credits (Runs)",
+    "license": "MIT (Community Edition)",
+    "billingNote": "1 standard flow run = 1 credit regardless of step count. Native platform AI steps cost extra credits unless using Bring Your Own AI Key (BYOK) on Plus+. Overages on Plus/Team cost $0.007 per extra credit.",
+    "freeLimit": 1000,
+    "overagePerCredit": 0.007,
+    "embedAnnualFloorUsd": 36000,
+    "tiers": [
+      { "label": "Free", "credits": 1000, "users": 5, "annual": 0, "monthly": 0 },
+      { "label": "Plus", "credits": 10000, "users": 5, "annual": 16, "monthly": 20 },
+      { "label": "Team", "credits": 50000, "users": 25, "annual": 166, "monthly": 200 }
+    ]
+  },
+  "pipedream": {
+    "name": "Pipedream Connect",
+    "unit": "Usage Credits + External Users",
+    "billingNote": "Standalone Pipedream Workflows was discontinued; commercial pricing applies to Pipedream Connect (embedded OAuth, 3,000+ connectors, MCP tools). 1 usage credit = 30s compute at 256MB RAM. Free tier is development-only.",
+    "tiers": [
+      { "label": "Free (Dev Only)", "credits": 100, "externalUsers": 10, "annual": 0, "monthly": 0, "productionAllowed": false },
+      { "label": "Startup", "credits": 10000, "externalUsers": 100, "annual": 99, "monthly": 150, "extraCreditUsd": 0.012, "extraUserUsd": 2.00, "productionAllowed": true }
     ]
   },
   "llmModels": [

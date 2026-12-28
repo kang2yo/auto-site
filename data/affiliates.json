@@ -52,6 +52,18 @@
       "isAffiliate": false,
       "program": "No open public affiliate program (keep for objective reference)"
     },
+    "activepieces": {
+      "label": "Explore Activepieces Pricing",
+      "url": "https://www.activepieces.com/pricing",
+      "isAffiliate": false,
+      "program": "Direct reference link (objective MIT open-source comparison)"
+    },
+    "pipedream": {
+      "label": "View Pipedream Connect",
+      "url": "https://pipedream.com/pricing",
+      "isAffiliate": false,
+      "program": "Direct reference link (embedded Connect & MCP platform)"
+    },
     "migrationKitProduct": {
       "label": "Get the Complete Migration Kit ($19)",
       "url": "/templates/#migration-kit",
